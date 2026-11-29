@@ -134,6 +134,10 @@ const columns = columnHelper.columns([
 
 const prByNumber = computed(() => new Map(props.prs.map((pr) => [pr.number, pr])));
 
+function isNonDefaultBaseBranch(pr: PullRequest): boolean {
+  return pr.base_branch !== "main" && pr.base_branch !== "master";
+}
+
 // Rollups can only include PRs targeting the same base branch.
 // Select only those PRs from the `prs` argument whose base branch matches `initialBranch`.
 // If `initialBranch` is null, use the base branch of the first rollupable PR as the initial branch.
@@ -207,6 +211,7 @@ const multiWordRowFilter: FilterFn<typeof features, PullRequest> = (
     pr.approver ?? "",
     String(pr.priority),
     pr.rollup ?? "",
+    ...(isNonDefaultBaseBranch(pr) ? [pr.base_branch] : []),
   ].map((value) => value.toLowerCase());
 
   return tokens.every((token) => fields.some((field) => field.includes(token)));
@@ -391,15 +396,15 @@ function isRowRollupHovered(row: Row<typeof features, PullRequest>): boolean {
   return hoveredRollupMembers.value.has(num) || props.hoveredBuildPr === num;
 }
 
-function computeRowTitle(pr: PullRequest): string | undefined {
-  const parts: string[] = [];
+function computeRowTitle(pr: PullRequest): string {
+  const parts: string[] = [`Base branch: ${pr.base_branch}`];
   if (isRollup(pr)) {
     parts.push("Select PRs of this rollup");
   }
   if (pr.note) {
     parts.push(`Note: ${pr.note}`);
   }
-  return parts.length > 0 ? parts.join("\n") : undefined;
+  return parts.join("\n");
 }
 
 function pendingProgressPct(pr: PullRequest): number {
@@ -546,7 +551,14 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
             @mouseenter="handleRowMouseEnter(row.original)"
             @click="handleRowClick($event, row)"
           >
-            <td class="select-checkbox">
+            <td
+              class="select-checkbox"
+              :title="
+                !isBaseBranchCompatible(row.original)
+                  ? `Targets ${row.original.base_branch}, currently selecting ${selectedBaseBranch}`
+                  : undefined
+              "
+            >
               <input
                 v-if="isBaseBranchCompatible(row.original)"
                 type="checkbox"
@@ -596,7 +608,16 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
               {{ row.original.mergeable }}
             </td>
 
-            <td class="wrapped title">{{ row.original.title }}</td>
+            <td class="wrapped title">
+              {{ row.original.title }}
+              <span
+                v-if="isNonDefaultBaseBranch(row.original)"
+                class="base-branch-badge"
+                :title="`Target branch: ${row.original.base_branch}`"
+              >
+                {{ row.original.base_branch }}
+              </span>
+            </td>
             <td>{{ row.original.author }}</td>
             <td class="wrapped limited-width">{{ formatAssignees(row.original) }}</td>
             <td>{{ row.original.approver ?? "" }}</td>
@@ -639,7 +660,7 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
       {{ paginationInfoText }}
       <span v-if="selectedPrNumbers.length > 0" class="select-info">
         {{ selectedPrNumbers.length }} {{ selectedPrNumbers.length === 1 ? "row" : "rows" }}
-        selected
+        selected<template v-if="selectedBaseBranch"> ({{ selectedBaseBranch }})</template>
       </span>
     </div>
 
@@ -995,6 +1016,20 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
   .title {
     min-width: 300px;
     width: 40%;
+  }
+
+  .base-branch-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border: 1px solid var(--color-header-border);
+    border-radius: 3px;
+    background-color: var(--color-code-bg);
+    color: var(--color-code-fg);
+    font-size: 0.8em;
+    font-family: monospace;
+    vertical-align: middle;
+    white-space: nowrap;
   }
 
   .limited-width {
