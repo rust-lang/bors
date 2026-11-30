@@ -117,58 +117,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-nav {
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
+  nav {
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-.queue-title {
-  margin-bottom: 0;
-}
+  .queue-title {
+    margin-bottom: 0;
+  }
 
-.queue-summary {
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-}
+  .queue-summary {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+  }
 
-.queue-stats {
-  margin-left: 10px;
-  margin-bottom: 0;
-}
+  .queue-stats {
+    margin-left: 10px;
+    margin-bottom: 0;
+  }
 
-.separator {
-  margin: 0 5px;
-}
+  .separator {
+    margin: 0 5px;
+  }
 
-.queue-flush {
-  margin-bottom: 0;
-}
-</style>
-
-<style>
-.data-table {
-  min-width: 100%;
-  white-space: nowrap;
-}
-
-.data-table th,
-.data-table td {
-  padding: 6px 8px;
-}
-
-.data-table thead th {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
-}
-
-.data-table tbody tr:nth-child(odd) {
-  background-color: rgb(238, 238, 238);
-}
-
-.data-table .num-col {
-  text-align: right;
-}
+  .queue-flush {
+    margin-bottom: 0;
+  }
 </style>
