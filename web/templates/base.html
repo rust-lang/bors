@@ -108,7 +108,7 @@
       --color-row-active: #c2d2ff;
   
       /* Rows selected by checkboxes */
-      --color-row-selected: #dbe4f0;
+      --color-row-selected: #d7bbff;
   
       /* Rows indicating header for a group ("group by" controls) */
       --color-row-group-header: #e0e0e0;
@@ -151,7 +151,7 @@
   
       /* Form controls */
       --color-input-border: #aaa;
-      --color-input-border-active: var(--color-row-selected);
+      --color-input-border-focus: #88f;
       --color-input-bg: #fff;
     }
   
@@ -199,12 +199,10 @@
       text-decoration: underline;
     }
   
-    a:active {
-      color: var(--color-link-active);
-    }
-  
+    a:active,
     a:focus-visible {
-      outline: 2px solid var(--color-link);
+      color: var(--color-link-active);
+      outline: 2px solid var(--color-link-active);
       outline-offset: 2px;
       border-radius: var(--radius-sm);
     }

@@ -672,15 +672,17 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
 
   .table-controls input,
   .table-controls select {
-    border: 1px solid var(--color-controls-border);
+    border: 1px solid var(--color-input-border);
     border-radius: 3px;
     padding: 4px 6px;
-    background-color: var(--color-controls-input);
+    background-color: var(--color-input-bg);
   }
 
   .table-controls input:active,
-  .table-controls select:active {
-    border-color: var(--color-controls-border-active);
+  .table-controls select:active,
+  .table-controls input:focus-visible,
+  .table-controls select:focus-visible {
+    border-color: var(--color-input-border-focus);
     border-width: 3px;
     margin: -2px;
   }
@@ -778,11 +780,11 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
   }
 
   .queue-table tbody tr.selected > td {
-    background-color: #d6e4f0;
+    background-color: var(--color-row-selected);
   }
 
   .queue-table tbody tr.rollup-hover:not(.selected) > td {
-    background-color: var(--color-row-selected);
+    background-color: var(--color-row-active);
   }
 
   .queue-table tbody tr.rollup-row {
