@@ -645,314 +645,314 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
 </template>
 
 <style scoped>
-@keyframes barber-pole {
-  /* This animation is used to make the status indicator next to
-     pending pulls look like a barber poll. We do that with a
-     diagonal linear gradient. CSS does not allow us to animate a
-     gradient, so instead we make the indicator a little taller
-     than shown, and then animate the whole thing upward. */
-  from {
-    transform: translate(0, 0);
+  @keyframes barber-pole {
+    /* This animation is used to make the status indicator next to
+       pending pulls look like a barber poll. We do that with a
+       diagonal linear gradient. CSS does not allow us to animate a
+       gradient, so instead we make the indicator a little taller
+       than shown, and then animate the whole thing upward. */
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      /* The magic number 11.314 is sqrt(8^2 + 8^2), based on how
+         far vertically it takes to repeat a 45 degree gradient
+         that is 8 pixels long before it repeats. */
+      transform: translate(0, -11.314px);
+    }
   }
-  to {
-    /* The magic number 11.314 is sqrt(8^2 + 8^2), based on how
-       far vertically it takes to repeat a 45 degree gradient
-       that is 8 pixels long before it repeats. */
-    transform: translate(0, -11.314px);
+
+  .table-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
   }
-}
 
-.table-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.table-controls input,
-.table-controls select {
-  border: 1px solid var(--color-controls-border);
-  border-radius: 3px;
-  padding: 4px 6px;
-  background-color: var(--color-controls-input);
-}
-
-.table-controls input:active,
-.table-controls select:active {
-  border-color: var(--color-controls-border-active);
-  border-width: 3px;
-  margin: -2px;
-}
-
-.group-row {
-  background-color: var(--color-row-group-header);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.group-toggle {
-  display: inline-block;
-  width: 1.1em;
-  font-size: 0.8em;
-}
-
-.table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.table-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.select-info {
-  margin-left: 10px;
-}
-
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-}
-
-.paging-button {
-  box-sizing: border-box;
-  display: inline-block;
-  min-width: 1.5em;
-  padding: 0.45em 0.9em;
-  text-align: center;
-  cursor: pointer;
-  color: inherit;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: transparent;
-}
-
-.paging-button.current,
-.paging-button.current:hover {
-  color: var(--color-paging-current-fg);
-  border: 1px solid var(--color-paging-current-bg2);
-  background: linear-gradient(
-    to bottom,
-    var(--color-paging-current-bg1) 0%,
-    var(--color-paging-current-bg2) 100%
-  );
-}
-
-.paging-button:disabled {
-  cursor: default;
-  color: var(--color-paging-disabled-fg);
-  border: 1px solid transparent;
-  background: transparent;
-}
-
-.paging-button:not(:disabled):not(.current):hover {
-  color: white;
-  border: 1px solid var(--color-paging-hover-bg2);
-  background: linear-gradient(to bottom, var(--color-paging-hover-bg1) 0%, var(--color-paging-hover-bg2) 100%);
-}
-
-.paging-ellipsis {
-  padding: 0 0.5em;
-}
-
-.queue-table thead th {
-  user-select: none;
-}
-
-.queue-table thead th.sortable {
-  cursor: pointer;
-}
-
-.sort-indicator {
-  font-size: 0.75em;
-  color: var(--color-sort-indicator);
-}
-
-.queue-table tbody tr.selected > td {
-  background-color: #d6e4f0;
-}
-
-.queue-table tbody tr.rollup-hover:not(.selected) > td {
-  background-color: var(--color-row-selected);
-}
-
-.queue-table tbody tr.rollup-row {
-  cursor: pointer;
-}
-
-.empty-row {
-  text-align: center;
-  padding: 0.75rem;
-}
-
-.treeclosed {
-  opacity: 0.5;
-}
-
-th.select-checkbox,
-td.select-checkbox {
-  width: 2.5rem;
-  text-align: center;
-}
-
-th.status-col {
-  padding-left: 16px;
-}
-
-td.status {
-  position: relative;
-  overflow: hidden;
-  padding-left: 10px;
-  white-space: nowrap;
-}
-
-td.status > * {
-  inline-size: min-content;
-}
-
-td.status::before {
-  content: " ";
-  position: absolute;
-  display: block;
-  left: 0;
-  width: 6px;
-  top: 0;
-  bottom: 0;
-}
-
-td.status[data-status="pending"]::before {
-  /* Give the pending state a little bit of animation to make it
-     clear that these items are the ones that are being tested
-     right now. */
-  bottom: -20px;
-  background-color: var(--color-pending1);
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--color-pending1) 0,
-    var(--color-pending1) 4px,
-    var(--color-pending2) 4px,
-    var(--color-pending2) 8px,
-    var(--color-pending1) 0
-  );
-  animation: barber-pole 1s linear infinite;
-}
-
-td.status[data-status="approved"]::before {
-  background-color: var(--color-approved)
-}
-
-/* Progress bar background for pending builds */
-.progress-bar-bg {
-  position: absolute;
-  left: 6px; /* Start after the status indicator bar */
-  top: 0;
-  bottom: 0;
-  width: 0;
-  max-width: calc(100% - 6px);
-  background-color: var(--color-pending0);
-  z-index: 0;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-/* Fixed vertical line at the right edge to show where progress ends */
-td.status.has-progress::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background-color: var(--color-pending3);
-  z-index: 0;
-  pointer-events: none;
-}
-
-td.status > *:not(.progress-bar-bg) {
-  position: relative;
-  z-index: 1;
-}
-
-.marker {
-  white-space: nowrap;
-}
-
-.marker::before {
-  content: "";
-  display: inline-block;
-  font-size: 18px;
-  width: 0.4em;
-  height: 0.4em;
-  border-radius: 50% 50%;
-  margin-right: 0.3em;
-  border: 1px solid transparent;
-}
-
-.positive {
-  color: var(--color-positive-text);
-}
-.positive::before {
-  background: var(--color-positive-dot);
-  border-color: var(--color-positivea-text);
-}
-
-.negative {
-  color: var(--color-negative-text);
-}
-.negative::before {
-  background: var(--color-negative-dot);
-  border-color: var(--color-negative-text);
-}
-
-.neutral {
-  color: var(--color-neutral-text);
-}
-.neutral::before {
-  background: var(--color-neutral-dot);
-  border-color: var(--color-neutral-text);
-}
-
-.special1 {
-  color: var(--color-special-text);
-}
-.special1::before {
-  background: var(--color-special-dot);
-  border-color: var(--color-special-text);
-}
-
-@media screen and (min-width: 800px) {
-  .wrapped {
-    text-wrap: wrap;
-    word-break: break-word;
+  .table-controls input,
+  .table-controls select {
+    border: 1px solid var(--color-controls-border);
+    border-radius: 3px;
+    padding: 4px 6px;
+    background-color: var(--color-controls-input);
   }
-}
 
-.title {
-  min-width: 300px;
-  width: 40%;
-}
+  .table-controls input:active,
+  .table-controls select:active {
+    border-color: var(--color-controls-border-active);
+    border-width: 3px;
+    margin: -2px;
+  }
 
-.limited-width {
-  max-width: 250px;
-}
+  .group-row {
+    background-color: var(--color-row-group-header);
+    font-weight: 600;
+    cursor: pointer;
+  }
 
-.rollup-mode {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-}
+  .group-toggle {
+    display: inline-block;
+    width: 1.1em;
+    font-size: 0.8em;
+  }
 
-.rustc-perf {
-  display: flex;
-  margin-left: 5px;
-}
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .select-info {
+    margin-left: 10px;
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .paging-button {
+    box-sizing: border-box;
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0.45em 0.9em;
+    text-align: center;
+    cursor: pointer;
+    color: inherit;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: transparent;
+  }
+
+  .paging-button.current,
+  .paging-button.current:hover {
+    color: var(--color-paging-current-fg);
+    border: 1px solid var(--color-paging-current-bg2);
+    background: linear-gradient(
+      to bottom,
+      var(--color-paging-current-bg1) 0%,
+      var(--color-paging-current-bg2) 100%
+    );
+  }
+
+  .paging-button:disabled {
+    cursor: default;
+    color: var(--color-paging-disabled-fg);
+    border: 1px solid transparent;
+    background: transparent;
+  }
+
+  .paging-button:not(:disabled):not(.current):hover {
+    color: white;
+    border: 1px solid var(--color-paging-hover-bg2);
+    background: linear-gradient(to bottom, var(--color-paging-hover-bg1) 0%, var(--color-paging-hover-bg2) 100%);
+  }
+
+  .paging-ellipsis {
+    padding: 0 0.5em;
+  }
+
+  .queue-table thead th {
+    user-select: none;
+  }
+
+  .queue-table thead th.sortable {
+    cursor: pointer;
+  }
+
+  .sort-indicator {
+    font-size: 0.75em;
+    color: var(--color-sort-indicator);
+  }
+
+  .queue-table tbody tr.selected > td {
+    background-color: #d6e4f0;
+  }
+
+  .queue-table tbody tr.rollup-hover:not(.selected) > td {
+    background-color: var(--color-row-selected);
+  }
+
+  .queue-table tbody tr.rollup-row {
+    cursor: pointer;
+  }
+
+  .empty-row {
+    text-align: center;
+    padding: 0.75rem;
+  }
+
+  .treeclosed {
+    opacity: 0.5;
+  }
+
+  th.select-checkbox,
+  td.select-checkbox {
+    width: 2.5rem;
+    text-align: center;
+  }
+
+  th.status-col {
+    padding-left: 16px;
+  }
+
+  td.status {
+    position: relative;
+    overflow: hidden;
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+
+  td.status > * {
+    inline-size: min-content;
+  }
+
+  td.status::before {
+    content: " ";
+    position: absolute;
+    display: block;
+    left: 0;
+    width: 6px;
+    top: 0;
+    bottom: 0;
+  }
+
+  td.status[data-status="pending"]::before {
+    /* Give the pending state a little bit of animation to make it
+       clear that these items are the ones that are being tested
+       right now. */
+    bottom: -20px;
+    background-color: var(--color-pending1);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-pending1) 0,
+      var(--color-pending1) 4px,
+      var(--color-pending2) 4px,
+      var(--color-pending2) 8px,
+      var(--color-pending1) 0
+    );
+    animation: barber-pole 1s linear infinite;
+  }
+
+  td.status[data-status="approved"]::before {
+    background-color: var(--color-approved)
+  }
+
+  /* Progress bar background for pending builds */
+  .progress-bar-bg {
+    position: absolute;
+    left: 6px; /* Start after the status indicator bar */
+    top: 0;
+    bottom: 0;
+    width: 0;
+    max-width: calc(100% - 6px);
+    background-color: var(--color-pending0);
+    z-index: 0;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  /* Fixed vertical line at the right edge to show where progress ends */
+  td.status.has-progress::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-pending3);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  td.status > *:not(.progress-bar-bg) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .marker {
+    white-space: nowrap;
+  }
+
+  .marker::before {
+    content: "";
+    display: inline-block;
+    font-size: 18px;
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 50% 50%;
+    margin-right: 0.3em;
+    border: 1px solid transparent;
+  }
+
+  .positive {
+    color: var(--color-positive-text);
+  }
+  .positive::before {
+    background: var(--color-positive-dot);
+    border-color: var(--color-positivea-text);
+  }
+
+  .negative {
+    color: var(--color-negative-text);
+  }
+  .negative::before {
+    background: var(--color-negative-dot);
+    border-color: var(--color-negative-text);
+  }
+
+  .neutral {
+    color: var(--color-neutral-text);
+  }
+  .neutral::before {
+    background: var(--color-neutral-dot);
+    border-color: var(--color-neutral-text);
+  }
+
+  .special1 {
+    color: var(--color-special-text);
+  }
+  .special1::before {
+    background: var(--color-special-dot);
+    border-color: var(--color-special-text);
+  }
+
+  @media screen and (min-width: 800px) {
+    .wrapped {
+      text-wrap: wrap;
+      word-break: break-word;
+    }
+  }
+
+  .title {
+    min-width: 300px;
+    width: 40%;
+  }
+
+  .limited-width {
+    max-width: 250px;
+  }
+
+  .rollup-mode {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .rustc-perf {
+    display: flex;
+    margin-left: 5px;
+  }
 </style>

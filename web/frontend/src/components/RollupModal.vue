@@ -82,20 +82,20 @@ function handleContinue() {
 </template>
 
 <style scoped>
-.rollup-modal {
-  margin: 15% auto;
-  padding: 0;
-  border: 1px solid var(--color-rollup-modal-border);
-  max-width: 500px;
-  width: calc(100% - 2rem);
-  background-color: var(--color-rollup-modal);
-}
+  .rollup-modal {
+    margin: 15% auto;
+    padding: 0;
+    border: 1px solid var(--color-rollup-modal-border);
+    max-width: 500px;
+    width: calc(100% - 2rem);
+    background-color: var(--color-rollup-modal);
+  }
 
-.rollup-modal::backdrop {
-  background-color: var(--color-rollup-modal-fade);
-}
+  .rollup-modal::backdrop {
+    background-color: var(--color-rollup-modal-fade);
+  }
 
-.rollup-modal-content {
-  padding: 1rem;
-}
+  .rollup-modal-content {
+    padding: 1rem;
+  }
 </style>

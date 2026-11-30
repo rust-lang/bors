@@ -117,27 +117,27 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
 </template>
 
 <style scoped>
-.toggle {
-  margin-bottom: 0.75rem;
-}
+  .toggle {
+    margin-bottom: 0.75rem;
+  }
 
-.table-builds-wrapper {
-  max-width: 1200px;
-  overflow-x: auto;
-  margin-bottom: 0.75rem;
-}
+  .table-builds-wrapper {
+    max-width: 1200px;
+    overflow-x: auto;
+    margin-bottom: 0.75rem;
+  }
 
-.table-builds tbody tr:hover {
-  background-color: var(--color-row-active);
-}
+  .table-builds tbody tr:hover {
+    background-color: var(--color-row-active);
+  }
 
-.jobs-col {
-  width: 100%;
-}
+  .jobs-col {
+    width: 100%;
+  }
 
-.job-list {
-  max-width: 1000px;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
-}
+  .job-list {
+    max-width: 1000px;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+  }
 </style>

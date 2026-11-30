@@ -117,34 +117,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-nav {
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
+  nav {
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-.queue-title {
-  margin-bottom: 0;
-}
+  .queue-title {
+    margin-bottom: 0;
+  }
 
-.queue-summary {
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-}
+  .queue-summary {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+  }
 
-.queue-stats {
-  margin-left: 10px;
-  margin-bottom: 0;
-}
+  .queue-stats {
+    margin-left: 10px;
+    margin-bottom: 0;
+  }
 
-.separator {
-  margin: 0 5px;
-}
+  .separator {
+    margin: 0 5px;
+  }
 
-.queue-flush {
-  margin-bottom: 0;
-}
+  .queue-flush {
+    margin-bottom: 0;
+  }
 </style>
