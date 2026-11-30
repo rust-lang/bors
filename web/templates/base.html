@@ -90,7 +90,7 @@
       --color-link: #28607f;
       --color-link-hover: #3a7ba8;
       --color-link-active: #1e2650;
-      --color-link-visited: #7b66af;
+      --color-link-visited: #8456f9;
   
       /* Code formatting */
       --color-code-bg: #f6f8fa;
@@ -105,10 +105,12 @@
       --color-row-even: #ffffff;
   
       /* Rows referenced by current row (e.g. active build, in rollup) */
-      --color-row-active: #c2d2ff;
+      --color-row-active-odd: #c2d2ff;
+      --color-row-active-even: #dbe4f0;
   
       /* Rows selected by checkboxes */
-      --color-row-selected: #d7bbff;
+      --color-row-selected-odd: #ccffcc;
+      --color-row-selected-even: #aaeeaa;
   
       /* Rows indicating header for a group ("group by" controls) */
       --color-row-group-header: #e0e0e0;
@@ -205,6 +207,7 @@
       outline: 2px solid var(--color-link-active);
       outline-offset: 2px;
       border-radius: var(--radius-sm);
+      text-decoration: none;
     }
   
     code {
