@@ -401,7 +401,7 @@ pub fn tentative_approval_removed_comment(
     Comment::new(format!(
         r#":x: Commit {approved_sha} has been unapproved due to PR CI failure. Reapprove it with `@bors r+ force` if you want to ignore the failure.
 
-[View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/{}/{}/{}/{}..{approved_sha})
+[View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{}..{approved_sha})
 "#,
         repo.owner(),
         repo.name(),
@@ -502,7 +502,7 @@ pub fn delegate_comment(
 
 If @{delegator} told you to "`r=me`" after making some further change, then please make that change and post `{bot_prefix} r={delegator}`.
 {}
-[View changes since this delegation](https://triagebot.infra.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{current_sha}).
+[View changes since this delegation](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{current_sha}).
 "#,
         delegatee.username,
         delegation_legacy_warning(legacy),
