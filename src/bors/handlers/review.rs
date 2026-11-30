@@ -1195,7 +1195,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
             This pull request was unapproved.
 
-            [View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             ctx.pr(()).await.expect_unapproved();
             Ok(())
@@ -1272,7 +1272,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
                 This pull request was unapproved.
 
-                [View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
+                [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
                 ");
                 ctx.pr(()).await.expect_unapproved();
 
@@ -1542,7 +1542,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
 
                 If @reviewer told you to "`r=me`" after making some further change, then please make that change and post `@bors r=reviewer`.
 
-                [View changes since this delegation](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha).
+                [View changes since this delegation](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha).
                 "#
                 );
 
@@ -1723,7 +1723,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
                 This pull request was unapproved.
 
-                [View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
+                [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
                 ");
                 ctx.pr(()).await.expect_unapproved();
 
@@ -2150,7 +2150,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
 
                 If @reviewer told you to "`r=me`" after making some further change, then please make that change and post `@bors r=reviewer`.
 
-                [View changes since this delegation](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha).
+                [View changes since this delegation](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha).
                 "#
                 );
                 ctx.pr(())
@@ -2352,7 +2352,7 @@ approved = ["+approved"]
 
             - https://github.com/rust-lang/borstest/actions/runs/1
 
-            [View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             Ok(())
         })
@@ -2374,7 +2374,7 @@ approved = ["+approved"]
 
             Auto build was cancelled due to unapproval. It was not possible to cancel some workflows.
 
-            [View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             Ok(())
         })

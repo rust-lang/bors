@@ -1274,7 +1274,7 @@ pub fn invalidation_comment(
         && outcome.unapproved
     {
         append(format!(
-            "[View changes since this unapproval](https://triagebot.infra.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{previously_approved_sha})",
+            "[View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{previously_approved_sha})",
             pr_db.repository.owner(),
             pr_db.repository.name(),
             pr_db.number,
