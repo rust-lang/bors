@@ -122,13 +122,15 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
   }
 
   .table-builds-wrapper {
-    max-width: 1200px;
-    overflow-x: auto;
     margin-bottom: 0.75rem;
   }
 
-  .table-builds tbody tr:hover {
-    background-color: var(--color-row-active);
+  .table-builds tbody tr:nth-of-type(even):hover {
+    background-color: var(--color-row-active-even);
+  }
+
+  .table-builds tbody tr:nth-of-type(odd):hover {
+    background-color: var(--color-row-active-odd);
   }
 
   .jobs-col {
@@ -136,7 +138,6 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
   }
 
   .job-list {
-    max-width: 1000px;
     overflow-x: hidden;
     text-overflow: ellipsis;
   }
