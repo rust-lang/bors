@@ -1,0 +1,1528 @@
+{
+  "repo_name": "rust",
+  "repo_owner": "rust-lang",
+  "repo_url": "https://github.com/rust-lang/rust",
+  "tree_closed": null,
+  "ec2_configured": true,
+  "oauth_client_id": "dev-client-id",
+  "stats": {
+    "total_count": 85,
+    "in_queue_count": 7,
+    "failed_count": 2
+  },
+  "expected_remaining_duration_ms": 33160299,
+  "average_build_duration_ms": 11242200,
+  "selected_rollup_prs": [],
+  "pending_builds": [
+    {
+      "pr_number": 166844,
+      "created_at_ms": 1796113887976,
+      "workflow": {
+        "run_id": 46607731352,
+        "url": "https://github.com/rust-lang/rust/actions/runs/46607731352",
+        "completed_jobs": 2,
+        "total_jobs": 91,
+        "remaining_jobs": [
+          "dist-aarch64-apple",
+          "dist-aarch64-freebsd",
+          "dist-aarch64-linux",
+          "dist-aarch64-llvm-mingw",
+          "dist-aarch64-msvc",
+          "dist-android",
+          "dist-apple-various",
+          "dist-arm-linux-gnueabi",
+          "dist-arm-linux-musl",
+          "dist-armhf-linux",
+          "dist-armv7-linux",
+          "dist-i586-gnu-i586-i686-musl",
+          "dist-i686-linux",
+          "dist-i686-mingw",
+          "dist-i686-msvc",
+          "dist-loongarch64-linux",
+          "dist-loongarch64-musl",
+          "dist-ohos-aarch64",
+          "dist-ohos-armv7",
+          "dist-ohos-x86_64",
+          "dist-powerpc-linux",
+          "dist-powerpc64-linux-gnu",
+          "dist-powerpc64-linux-musl",
+          "dist-powerpc64le-linux-gnu",
+          "dist-powerpc64le-linux-musl",
+          "dist-riscv64-linux-gnu",
+          "dist-riscv64-linux-musl",
+          "dist-s390x-linux",
+          "dist-sparcv9-solaris",
+          "dist-various-1",
+          "dist-various-2",
+          "dist-x86_64-apple",
+          "dist-x86_64-freebsd",
+          "dist-x86_64-illumos",
+          "dist-x86_64-linux",
+          "dist-x86_64-linux-alt",
+          "dist-x86_64-llvm-mingw",
+          "dist-x86_64-mingw",
+          "dist-x86_64-msvc",
+          "dist-x86_64-msvc-alt",
+          "dist-x86_64-musl",
+          "dist-x86_64-netbsd",
+          "dist-x86_64-solaris",
+          "optional-test-x86_64-gnu-autodiff",
+          "test-aarch64-apple-1",
+          "test-aarch64-apple-2",
+          "test-aarch64-apple-macos-26-1",
+          "test-aarch64-apple-macos-26-2",
+          "test-aarch64-gnu",
+          "test-aarch64-gnu-debug",
+          "test-aarch64-gnu-llvm-22-1",
+          "test-aarch64-gnu-llvm-22-2",
+          "test-aarch64-msvc-1",
+          "test-aarch64-msvc-2",
+          "test-arm-android",
+          "test-armhf-gnu",
+          "test-i686-gnu-1",
+          "test-i686-gnu-2",
+          "test-i686-gnu-nopt-1",
+          "test-i686-gnu-nopt-2",
+          "test-i686-msvc",
+          "test-pr-check-1",
+          "test-pr-check-2",
+          "test-various",
+          "test-x86_64-gnu",
+          "test-x86_64-gnu-aux",
+          "test-x86_64-gnu-debug",
+          "test-x86_64-gnu-distcheck",
+          "test-x86_64-gnu-gcc",
+          "test-x86_64-gnu-gcc-core-tests",
+          "test-x86_64-gnu-llvm-22",
+          "test-x86_64-gnu-llvm-22-1",
+          "test-x86_64-gnu-llvm-22-2",
+          "test-x86_64-gnu-llvm-22-3",
+          "test-x86_64-gnu-miri",
+          "test-x86_64-gnu-next-trait-solver-polonius",
+          "test-x86_64-gnu-nopt",
+          "test-x86_64-gnu-parallel-frontend",
+          "test-x86_64-gnu-stable",
+          "test-x86_64-gnu-stdlib-semver-check",
+          "test-x86_64-gnu-tools",
+          "test-x86_64-mingw-1",
+          "test-x86_64-mingw-2",
+          "test-x86_64-msvc-1",
+          "test-x86_64-msvc-2",
+          "test-x86_64-msvc-ext1",
+          "test-x86_64-msvc-ext2",
+          "test-x86_64-msvc-ext3",
+          "test-x86_64-rust-for-linux"
+        ]
+      }
+    }
+  ],
+  "prs": [
+    {
+      "number": 166844,
+      "title": "Rollup of 4 pull requests",
+      "author": "Zalathar",
+      "assignees": [],
+      "approver": "Zalathar",
+      "priority": 5,
+      "status": "pending",
+      "mergeable": "yes",
+      "rollup": "rollup",
+      "rollup_members": [
+        166610,
+        166692,
+        166774,
+        166822
+      ],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 166774,
+      "title": "Add `FileExt::set_nonblocking` and `OpenOptionsExt::nonblocking`",
+      "author": "timurmamedov1",
+      "assignees": [
+        "JohnTitor"
+      ],
+      "approver": "joshtriplett",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 166822,
+      "title": "Assert that pending locals are defined at most once",
+      "author": "tmiasko",
+      "assignees": [
+        "saethlin"
+      ],
+      "approver": "saethlin",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 166837,
+      "title": "debuginfo: encode huge ZST array lengths with an expression",
+      "author": "cuviper",
+      "assignees": [
+        "panstromek"
+      ],
+      "approver": "panstromek",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "beta",
+      "note": null
+    },
+    {
+      "number": 166610,
+      "title": "perf: remove cache in `Marker`",
+      "author": "scrabsha",
+      "assignees": [
+        "nnethercote"
+      ],
+      "approver": "nnethercote",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": "always",
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 166692,
+      "title": "Fast-path integral formatting without padding or prefixes",
+      "author": "Randl",
+      "assignees": [
+        "clarfonthey"
+      ],
+      "approver": "clarfonthey",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": "always",
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166809,
+      "title": "run-make-cargo: Override `build.build-dir` in relevant tests",
+      "author": "clubby789",
+      "assignees": [
+        "oli-obk"
+      ],
+      "approver": "oli-obk",
+      "priority": 0,
+      "status": "approved",
+      "mergeable": "yes",
+      "rollup": "always",
+      "rollup_members": [],
+      "is_rollupable": true,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 166694,
+      "title": "Expose the lower bound of multibyte characters",
+      "author": "Randl",
+      "assignees": [
+        "clarfonthey"
+      ],
+      "approver": "clarfonthey",
+      "priority": 0,
+      "status": "failed",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166187,
+      "title": "Stop generating predecessor-less blocks",
+      "author": "nnethercote",
+      "assignees": [
+        "saethlin"
+      ],
+      "approver": "saethlin",
+      "priority": 0,
+      "status": "failed",
+      "mergeable": "yes",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 113382,
+      "title": "[perf] test MCP510",
+      "author": "lqd",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 120762,
+      "title": "Expand assumes to the other unchecked slice ops",
+      "author": "saethlin",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 132553,
+      "title": "Make `Rc<T>::deref` and `Arc<T>::deref` zero-cost",
+      "author": "EFanZh",
+      "assignees": [
+        "tgross35"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 149146,
+      "title": "Disable inlining of custom `io::Error` destructor",
+      "author": "kotauskas",
+      "assignees": [
+        "tgross35"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 151049,
+      "title": "rustdoc: Parse intra-doc links using `rustc_parse`",
+      "author": "camelid",
+      "assignees": [
+        "GuillaumeGomez"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 152503,
+      "title": "rustdoc: use with_capacity and reserve to reduce reallocation",
+      "author": "lolbinarycat",
+      "assignees": [
+        "GuillaumeGomez"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 152579,
+      "title": "Optimisation: avoid emitting verify bounds that always hold",
+      "author": "amandasystems",
+      "assignees": [
+        "lcnr"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 152923,
+      "title": "WF check normalized assoc types when considering builtin object bound candidates",
+      "author": "ShoyuVanilla",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 153027,
+      "title": "Wf check closure's args while borrow checking its parent",
+      "author": "ShoyuVanilla",
+      "assignees": [
+        "lcnr"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 153589,
+      "title": "[EXPERIMENT] RawBitSet experiments",
+      "author": "Zalathar",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 154532,
+      "title": "debuginfo: emit DW_TAG_call_site entries on optimized builds",
+      "author": "resrever",
+      "assignees": [
+        "wesleywiser"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 154720,
+      "title": "Fix quadratic MIR blowup for large `vec![]` expressions with `Drop`-implementing elements in async functions",
+      "author": "jakubadamw",
+      "assignees": [
+        "saethlin"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 154753,
+      "title": "experiment: `match` lowering: Change the column selection strategy in `pick_test()` to potentially reduce redundant tests",
+      "author": "jakubadamw",
+      "assignees": [
+        "Nadrieril"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 157701,
+      "title": "Rewrite `rustc_span::symbol::Interner` to reduce lock contention",
+      "author": "heinwol",
+      "assignees": [
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 157885,
+      "title": "Propagate `#[allow(dead_code)]` on adts to their impls",
+      "author": "mu001999",
+      "assignees": [
+        "fee1-dead"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 158281,
+      "title": "Mark more locals as moved to avoid building drops for them.",
+      "author": "cjgillot",
+      "assignees": [
+        "jackh726"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 158845,
+      "title": "Resolver: Parallelize the import resolution loop",
+      "author": "LorrensP-2158466",
+      "assignees": [
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 158868,
+      "title": "Cache some data structures for debuginfo generation",
+      "author": "Kobzol",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 158917,
+      "title": "[experiment] `slice::IterRaw`",
+      "author": "WaffleLapkin",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 159452,
+      "title": "Implement `rustc_datastructures::RwLock` as union over `RefCell` and `parking_lot::RwLock`.",
+      "author": "LorrensP-2158466",
+      "assignees": [
+        "nnethercote"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 159611,
+      "title": "Reduce MIR cost penalty for asserts and diverging calls to improve inlining of safety-checked functions",
+      "author": "stephenduong1004",
+      "assignees": [
+        "JonathanBrouwer"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 160226,
+      "title": "Elaborate clauses before filtering them in ImpossibleClauses.",
+      "author": "cjgillot",
+      "assignees": [
+        "oli-obk"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 160484,
+      "title": "perf: Avoid freshening the same predicate twice per selection",
+      "author": "xmakro",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 160885,
+      "title": "Optimize probing in `shallow_resolve`",
+      "author": "nnethercote",
+      "assignees": [
+        "jdonszelmann"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 161457,
+      "title": "`Move` trait prototype",
+      "author": "zannabianca1997",
+      "assignees": [
+        "jdonszelmann"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 161570,
+      "title": "Add `str::is_char_boundary` ASCII successor optimization hint",
+      "author": "briantkelley",
+      "assignees": [
+        "nia-e"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162052,
+      "title": "calculate `Arguments::estimated_capacity()` at compile-time",
+      "author": "joboet",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162166,
+      "title": "perf: Do not reevaluate goals on the changes on the very opaques registered by them",
+      "author": "ShoyuVanilla",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162479,
+      "title": "[experiment] `include-blob` noise investigations",
+      "author": "panstromek",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162515,
+      "title": "Feed query values under state lock",
+      "author": "aerooneqq",
+      "assignees": [
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162529,
+      "title": "perf: Don't hash the full (byte) string for Symbol interner if it's long",
+      "author": "panstromek",
+      "assignees": [
+        "nnethercote"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162692,
+      "title": "rustc_monomorphize: shard volatile generic CGU buckets to reduce incremental invalidation scope",
+      "author": "Trigodil",
+      "assignees": [
+        "folkertdev"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 162965,
+      "title": "Update jemalloc to 5.4.0",
+      "author": "mati865",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 163335,
+      "title": "MIR move elimination [1/6]: MIR preparation",
+      "author": "Amanieu",
+      "assignees": [
+        "RalfJung",
+        "tmiasko"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 163422,
+      "title": "DO NOT PULL, perf-run",
+      "author": "dingxiangfei2009",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 163495,
+      "title": "Parallelize AST -> HIR lowering",
+      "author": "aerooneqq",
+      "assignees": [
+        "oli-obk",
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 163846,
+      "title": "When collecting into a Vec, don't reserve extra room if we have a size_hint upper bound",
+      "author": "joshtriplett",
+      "assignees": [
+        "clarfonthey"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 164065,
+      "title": "[PERF EXPERIMENT] Split non-blanket impl buckets by the self type's first generic argument",
+      "author": "xmakro",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 164090,
+      "title": "Remove #[inline] from integer Debug impl",
+      "author": "hanna-kruppe",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 164277,
+      "title": "require MIR local types to be well-formed",
+      "author": "Li-Zheng-Rong",
+      "assignees": [
+        "lcnr"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 164352,
+      "title": "[experiment] increase symbol interner initial capacity ",
+      "author": "panstromek",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 165326,
+      "title": "Mark functions nounwind when their body proves an unwind cannot escape",
+      "author": "cezarbbb",
+      "assignees": [
+        "hanna-kruppe"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 165362,
+      "title": "Keep hot Copy locals out of memory when only a panic path borrows them.",
+      "author": "stephenduong1004",
+      "assignees": [
+        "wesleywiser"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 165610,
+      "title": "[DO NOT MERGE] benchmark leaking the Compiler struct",
+      "author": "lolbinarycat",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 165967,
+      "title": "Check where-clauses of associated types for well-formedness",
+      "author": "fmease",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166115,
+      "title": "[perf] Add buffer queries between `trait_impls_of` and common trait solver operations",
+      "author": "oli-obk",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166383,
+      "title": "Contract equiv blocks",
+      "author": "rlauff",
+      "assignees": [
+        "panstromek"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166449,
+      "title": "fix: codegen symbol ordering with v0 mangling",
+      "author": "paradoxicalguy",
+      "assignees": [
+        "panstromek"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166457,
+      "title": "Convert SourceMap file lookups from O(log n) to O(1) at the cost of increased memory usage",
+      "author": "susitsm",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166550,
+      "title": "remove unreferenced locals in mir_promoted",
+      "author": "Li-Zheng-Rong",
+      "assignees": [
+        "oli-obk"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166589,
+      "title": "Add `rustc_nounwind` to various std functions",
+      "author": "nnethercote",
+      "assignees": [
+        "cuviper"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166636,
+      "title": "Hash parent in `SyntaxContext`",
+      "author": "aerooneqq",
+      "assignees": [
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166653,
+      "title": "Add effective visibility to crate metadata",
+      "author": "N1ark",
+      "assignees": [
+        "khyperia",
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166678,
+      "title": "exhaustiveness: filter matrix rows while splitting ctors",
+      "author": "Nadrieril",
+      "assignees": [
+        "dianne"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166703,
+      "title": "exhaustiveness: remove quadratic behavior for everything else",
+      "author": "Nadrieril",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166763,
+      "title": "DFA-based UTF-8 validation",
+      "author": "orlp",
+      "assignees": [
+        "Amanieu"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166778,
+      "title": "Move TypeckResults::node_types from a hash map to an ItemLocalId-indexed vector",
+      "author": "cuneytinann",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166791,
+      "title": "Check privacy in anon const bodies",
+      "author": "oli-obk",
+      "assignees": [
+        "petrochenkov"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166810,
+      "title": "Parallelize mono item placing",
+      "author": "Kobzol",
+      "assignees": [],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 166841,
+      "title": "Try to infer nounwind for calls",
+      "author": "saethlin",
+      "assignees": [
+        "nnethercote"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 141348,
+      "title": "Make `Rc<T>::deref` zero-cost",
+      "author": "EFanZh",
+      "assignees": [
+        "tgross35"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 158609,
+      "title": "Update sccache to 0.16.0",
+      "author": "Kobzol",
+      "assignees": [
+        "marcoieni"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 158707,
+      "title": "Fix for implementing built-in traits for checked alias types",
+      "author": "josetorrs",
+      "assignees": [
+        "fmease"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 161154,
+      "title": "Fix known alias liveness issues",
+      "author": "jackh726",
+      "assignees": [
+        "lqd"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 108684,
+      "title": "Clarify drop_in_place safety",
+      "author": "Manishearth",
+      "assignees": [
+        "JakobDegen"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 157868,
+      "title": "Adapt NVPTX target-feature handling for LLVM 22 and 23",
+      "author": "kulst",
+      "assignees": [
+        "davidtwco"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "yes",
+      "rollup": "always",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 128947,
+      "title": "Perform ThinLTO on x86_64-pc-windows-msvc dist builder",
+      "author": "Zoxc",
+      "assignees": [
+        "jieyouxu"
+      ],
+      "approver": null,
+      "priority": 6,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 160680,
+      "title": "Make `WhereClause` optional in generics",
+      "author": "joshtriplett",
+      "assignees": [
+        "nnethercote"
+      ],
+      "approver": null,
+      "priority": 2,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 133502,
+      "title": "[DO NOT MERGE] `-Znext-solver=globally` experiments ",
+      "author": "lcnr",
+      "assignees": [],
+      "approver": null,
+      "priority": 1,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": ":>"
+    },
+    {
+      "number": 165845,
+      "title": "Change the return type of `Ty::kind` from `&TyKind` to `TyKind` (attempt 2)",
+      "author": "nnethercote",
+      "assignees": [
+        "BoxyUwU"
+      ],
+      "approver": null,
+      "priority": 1,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "(huge and conflict-prone)"
+    },
+    {
+      "number": 125907,
+      "title": "rustdoc: use the next solver for blanket impl synthesis",
+      "author": "fmease",
+      "assignees": [
+        "GuillaumeGomez",
+        "lcnr"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 129249,
+      "title": "`<T as Into<T>>::into` lint",
+      "author": "estebank",
+      "assignees": [
+        "camelid"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "never",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 151431,
+      "title": "Add new unstable attribute: `#[export_visibility = ...]`.",
+      "author": "anforowicz",
+      "assignees": [
+        "JonathanBrouwer"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 159584,
+      "title": "Add default to `TypeFoldable::fold_with`",
+      "author": "camsteffen",
+      "assignees": [
+        "fmease"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "iffy",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": "rustc-perf"
+    },
+    {
+      "number": 100413,
+      "title": "Track `-Cprofile-use` and `-Cprofile-sample-use` value by file hash, not file path",
+      "author": "Kobzol",
+      "assignees": [
+        "wesleywiser"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": null,
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    },
+    {
+      "number": 153243,
+      "title": "Move checking placeholder types in return types to `typeck`",
+      "author": "Zoxc",
+      "assignees": [
+        "nnethercote",
+        "fmease"
+      ],
+      "approver": null,
+      "priority": 0,
+      "status": "",
+      "mergeable": "no",
+      "rollup": "always",
+      "rollup_members": [],
+      "is_rollupable": false,
+      "base_branch": "main",
+      "note": null
+    }
+  ]
+}
