@@ -58,11 +58,6 @@ onUnmounted(() => {
   <nav>
     <h1 class="queue-title">
       Bors queue - <a :href="data.repo_url" target="_blank">{{ data.repo_name }}</a>
-      <template v-if="data.tree_closed">
-        [<a :href="data.tree_closed.comment_source">TREECLOSED</a> below priority
-        {{ data.tree_closed.priority
-        }}<template v-if="data.tree_closed.reason"> ({{ data.tree_closed.reason }})</template>]
-      </template>
     </h1>
     <div>
       <template v-if="data.ec2_configured">
@@ -71,6 +66,33 @@ onUnmounted(() => {
       <a href="/help">Help</a>
     </div>
   </nav>
+
+  <div v-if="data.tree_closed" class="tree-closed-banner" role="status">
+    <!-- Icon from https://lucide.dev/icons/lock -->
+    <svg
+      class="tree-closed-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" fill="currentColor" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+    <div class="tree-closed-text">
+      <strong>
+        <a :href="data.tree_closed.comment_source">Tree closed</a>
+      </strong>
+      for PRs below priority <strong>{{ data.tree_closed.priority }}</strong
+      ><template v-if="data.tree_closed.reason"> ({{ data.tree_closed.reason }})</template>.
+    </div>
+  </div>
 
   <div class="queue-summary">
     <button type="button" @click="openRollupModal">Create rollup</button>
@@ -99,7 +121,7 @@ onUnmounted(() => {
     :pending-builds="data.pending_builds"
     :initial-selected-prs="data.selected_rollup_prs"
     :repo-url="data.repo_url"
-    :tree-closed-priority="data.tree_closed?.priority ?? null"
+    :tree-closed="data.tree_closed"
     :average-build-duration-ms="data.average_build_duration_ms"
     :now-ms="nowMs"
     :hovered-build-pr="hoveredBuildPr"
@@ -127,6 +149,32 @@ onUnmounted(() => {
 
   .queue-title {
     margin-bottom: 0;
+  }
+
+  .tree-closed-banner {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.85rem;
+    background-color: var(--color-treeclosed-bg);
+    color: var(--color-treeclosed-fg);
+    border: 1px solid var(--color-treeclosed-border);
+    border-left: 4px solid var(--color-treeclosed-border);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .tree-closed-icon {
+    flex-shrink: 0;
+  }
+
+  .tree-closed-banner a {
+    color: inherit;
+    text-decoration: underline;
   }
 
   .queue-summary {
