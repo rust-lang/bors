@@ -300,6 +300,7 @@ pub fn approved_comment(
     had_failed_auto_build: bool,
     note: Option<ApprovalNote>,
     merge_queue_enabled: bool,
+    suspicious_self_approve: bool,
 ) -> Comment {
     let approve_emoji = if is_holiday_season() {
         "star2"
@@ -385,6 +386,17 @@ Reason for tree closure: `{reason}`
 > [!WARNING]
 > Bors is not used for merging PRs on this repository.
 > You may want to use `@rustbot merge` or merge the PR via the GitHub UI instead.
+"#
+        )
+        .unwrap();
+    }
+    if suspicious_self_approve {
+        writeln!(
+            comment,
+            r#"
+
+> [!WARNING]
+> You used `r+` on your own PR. Check if you didn't forget to `r=` some reviewer(s)!
 "#
         )
         .unwrap();

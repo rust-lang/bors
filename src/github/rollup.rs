@@ -1481,6 +1481,33 @@ also include this pls"
         .await;
     }
 
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rollup_self_approve(pool: sqlx::PgPool) {
+        run_test(
+            (pool.clone(), rollup_state()),
+            async |ctx: &mut BorsTester| {
+                let pr2 = ctx.open_pr((), |_| {}).await?;
+                ctx.approve(pr2.id()).await?;
+                let pr3 = ctx.open_pr((), |_| {}).await?;
+                ctx.approve(pr3.id()).await?;
+
+                make_rollup(ctx, &[&pr2, &pr3])
+                    .await?
+                    .assert_status(StatusCode::SEE_OTHER);
+                ctx.post_comment(Comment::new(4, "@bors r+").with_author(rollup_user()))
+                    .await?;
+                insta::assert_snapshot!(ctx.get_next_comment_text(4).await?, @"
+                :pushpin: Commit merge-1-pr-3-bae0dcc8 has been approved by `rolluper`
+
+                It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
+                ");
+
+                Ok(())
+            },
+        )
+        .await;
+    }
+
     pub async fn make_rollup(
         ctx: &mut BorsTester,
         prs: &[&PullRequest],
