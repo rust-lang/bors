@@ -6,7 +6,7 @@ import vue from "@vitejs/plugin-vue";
 // File names contain a content hash (e.g. `queue-<hash>.js`) for cache busting.
 // The backend finds the current file by its `queue-` prefix and `.js` suffix
 // (see `Assets::get_queue_asset` in `src/server/mod.rs`).
-export default defineConfig({
+export default defineConfig(() => ({
   plugins: [vue()],
   base: "/assets/vue/",
   build: {
@@ -23,4 +23,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
