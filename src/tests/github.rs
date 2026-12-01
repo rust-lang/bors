@@ -1018,7 +1018,7 @@ impl Comment {
     pub fn new<Id: Into<PrIdentifier>>(id: Id, content: &str) -> Self {
         Self {
             pr_ident: id.into(),
-            author: User::default_pr_author(),
+            author: User::reviewer(),
             content: content.to_string(),
             id: None,
             node_id: None,

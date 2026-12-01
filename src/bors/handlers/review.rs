@@ -670,7 +670,7 @@ mod tests {
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             "
@@ -679,7 +679,7 @@ mod tests {
             ctx.pr(())
                 .await
                 .expect_rollup(None)
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -693,14 +693,12 @@ mod tests {
 
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ");
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -713,14 +711,14 @@ mod tests {
 
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been tentatively approved by `default-user`
+            :pushpin: Commit pr-1-sha has been tentatively approved by `reviewer`
 
             It will be put into the [queue](https://bors-test.com/queue/borstest) for this repository once PR CI succeeds.
             ");
 
             ctx.pr(())
                 .await
-                .expect_approver(&User::default_pr_author().name)
+                .expect_approver(&User::reviewer().name)
                 .expect_tentative_approval();
             Ok(())
         })
@@ -775,15 +773,15 @@ merge_queue_enabled = false
             .run_test(async |ctx: &mut BorsTester| {
                 ctx.post_comment("@bors r+").await?;
                 insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+                :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
-            It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
+                It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
 
 
-            > [!WARNING]
-            > Bors is not used for merging PRs on this repository.
-            > You may want to use `@rustbot merge` or merge the PR via the GitHub UI instead.
-            ");
+                > [!WARNING]
+                > Bors is not used for merging PRs on this repository.
+                > You may want to use `@rustbot merge` or merge the PR via the GitHub UI instead.
+                ");
                 Ok(())
             })
             .await;
@@ -797,7 +795,7 @@ merge_queue_enabled = false
 
             ctx.post_comment("@bors r+ force").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
 
@@ -805,9 +803,7 @@ merge_queue_enabled = false
             > This PR was force-approved despite failing PR CI.
             ");
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -819,14 +815,12 @@ merge_queue_enabled = false
             ctx.post_comment("@bors r+").await?;
             ctx.post_comment("@bors force").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ");
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -838,7 +832,7 @@ merge_queue_enabled = false
             ctx.pr_ci_workflow(());
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been tentatively approved by `default-user`
+            :pushpin: Commit pr-1-sha has been tentatively approved by `reviewer`
 
             It will be put into the [queue](https://bors-test.com/queue/borstest) for this repository once PR CI succeeds.
             ");
@@ -846,7 +840,7 @@ merge_queue_enabled = false
 
             ctx.pr(())
                 .await
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1088,7 +1082,7 @@ approved = ["+approved"]
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
 
@@ -1110,7 +1104,7 @@ approved = ["+approved"]
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             "
@@ -1183,14 +1177,14 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ",
             );
             ctx.pr(())
                 .await
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             ctx.post_comment("@bors r-").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
             This pull request was unapproved.
@@ -1214,9 +1208,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 @"@unprivileged-user: :key: Insufficient privileges: not in review users"
             );
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1291,7 +1283,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_priority(Some(10))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1369,7 +1361,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                         id: 242791,
                         topic: "Tree ops",
                     },
-                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `default-user`.",
+                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `reviewer`.",
                 },
             ]
             "#);
@@ -1412,7 +1404,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                         id: 242791,
                         topic: "Tree ops",
                     },
-                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `default-user`.\n\nReason: CI is flaky (infra)\n",
+                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `reviewer`.\n\nReason: CI is flaky (infra)\n",
                 },
             ]
             "#);
@@ -1435,7 +1427,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(pr.id()).await?,
                 @"
-            :pushpin: Commit pr-2-sha has been approved by `default-user`
+            :pushpin: Commit pr-2-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
 
@@ -1470,14 +1462,14 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                         id: 242791,
                         topic: "Tree ops",
                     },
-                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `default-user`.",
+                    content: "The tree of `rust-lang/borstest` was [closed](https://github.com/rust-lang/borstest/pull/1#issuecomment-1) for PRs with priority below `5` by `reviewer`.",
                 },
                 ZulipMessage {
                     recipient: Stream {
                         id: 242791,
                         topic: "Tree ops",
                     },
-                    content: "The tree of `rust-lang/borstest` was [reopened](https://github.com/rust-lang/borstest/pull/1#issuecomment-3) by `default-user`.",
+                    content: "The tree of `rust-lang/borstest` was [reopened](https://github.com/rust-lang/borstest/pull/1#issuecomment-3) by `reviewer`.",
                 },
             ]
             "#);
@@ -1501,7 +1493,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 ctx.post_comment("@bors treeclosed=5").await?;
                 insta::assert_snapshot!(
                     ctx.get_next_comment_text(()).await?,
-                    @"@default-user: :key: Insufficient privileges: not in review users"
+                    @"@reviewer: :key: Insufficient privileges: not in review users"
                 );
                 Ok(())
             })
@@ -1520,7 +1512,11 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 ctx.post_comment("@bors r+").await?;
                 insta::assert_snapshot!(
                     ctx.get_next_comment_text(()).await?,
-                    @"@default-user: :key: Insufficient privileges: not in review users"
+                    @"
+                :pushpin: Commit pr-1-sha has been approved by `reviewer`
+
+                It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
+                "
                 );
                 Ok(())
             })
@@ -1565,9 +1561,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
 
                 ctx.approve(()).await?;
 
-                ctx.pr(())
-                    .await
-                    .expect_approved_by(&User::default_pr_author().name);
+                ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
                 Ok(())
             })
             .await;
@@ -1654,7 +1648,10 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
         BorsBuilder::new(pool)
             .github(GitHub::unauthorized_pr_author())
             .run_test(async |ctx: &mut BorsTester| {
-                ctx.post_comment("@bors delegate+").await?;
+                ctx.post_comment(
+                    Comment::new((), "@bors delegate+").with_author(User::default_pr_author()),
+                )
+                .await?;
                 insta::assert_snapshot!(
                     ctx.get_next_comment_text(()).await?,
                     @"@default-user: :key: Insufficient privileges: not in review users"
@@ -1717,7 +1714,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 ctx.approve(()).await?;
                 ctx.pr(())
                     .await
-                    .expect_approved_by(&User::default_pr_author().name);
+                    .expect_approved_by(&User::reviewer().name);
 
                 ctx.post_comment(review_comment("@bors r-")).await?;
                 insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
@@ -1775,7 +1772,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Never))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1790,7 +1787,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Always))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1804,7 +1801,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Maybe))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1820,7 +1817,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                 .await
                 .expect_priority(Some(10))
                 .expect_rollup(Some(RollupMode::Never))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -1836,7 +1833,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Never))
-                .expect_approved_by(&User::default_pr_author().name)
+                .expect_approved_by(&User::reviewer().name)
                 .expect_note(Some("foo bar"));
             Ok(())
         })
@@ -1933,7 +1930,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Always))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
 
             Ok(())
         })
@@ -1953,7 +1950,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.pr(())
                 .await
                 .expect_rollup(Some(RollupMode::Always))
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
 
             Ok(())
         })
@@ -1996,7 +1993,7 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
             ctx.post_comment("@bors rollup=never bar").await?;
             ctx.pr(())
                 .await
-                .expect_approved_by(&User::default_pr_author().name)
+                .expect_approved_by(&User::reviewer().name)
                 .expect_rollup(Some(RollupMode::Never))
                 .expect_note(Some("bar"));
 
@@ -2123,7 +2120,10 @@ approved = { modifications = ["+foo", "+baz"], unless = ["label1", "label2"] }
                     DelegatedPermission::Try,
                 );
 
-                ctx.post_comment("@bors r+").await?;
+                ctx.post_comment(
+                    Comment::new((), "@bors r+").with_author(User::default_pr_author()),
+                )
+                .await?;
                 insta::assert_snapshot!(
                     ctx.get_next_comment_text(()).await?,
                     @"@default-user: :key: Insufficient privileges: not in review users"
@@ -2425,7 +2425,7 @@ approved = ["+approved"]
             });
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ");
@@ -2443,7 +2443,7 @@ approved = ["+approved"]
             ctx.expect_comments((), 1).await; // build failed
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
 

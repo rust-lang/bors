@@ -264,9 +264,7 @@ mod tests {
                 .expect_tentative_approval();
 
             ctx.pr_workflow_success(workflow).await?;
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -301,9 +299,7 @@ mod tests {
 
             ctx.refresh_tentative_approvals().await;
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -340,7 +336,7 @@ mod tests {
 
             ctx.pr(())
                 .await
-                .expect_approver(&User::default_pr_author().name)
+                .expect_approver(&User::reviewer().name)
                 .expect_tentative_approval();
             Ok(())
         })
@@ -398,9 +394,7 @@ mod tests {
             })
             .await?;
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -437,9 +431,7 @@ mod tests {
             })
             .await;
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -518,7 +510,7 @@ unapproved = ["-approved", "+unapproved"]
 
             ctx.post_comment("@bors r+").await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
-            :pushpin: Commit pr-1-sha has been approved by `default-user`
+            :pushpin: Commit pr-1-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ");
