@@ -93,6 +93,7 @@ pub struct PullRequestView {
     pub rollup: Option<&'static str>,
     pub rollup_members: Vec<u64>,
     pub is_rollupable: bool,
+    pub base_branch: String,
     pub note: Option<String>,
 }
 
@@ -204,6 +205,7 @@ pub fn build_pr_views(
                 rollup,
                 rollup_members: rollup_members.unwrap_or_default(),
                 is_rollupable,
+                base_branch: pr.base_branch,
                 note,
             }
         })

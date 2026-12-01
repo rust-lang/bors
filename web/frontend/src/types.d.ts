@@ -42,6 +42,7 @@ interface PullRequest {
   rollup: RollupLabel | null;
   rollup_members: number[];
   is_rollupable: boolean;
+  base_branch: string;
   note: string | null;
 }
 
