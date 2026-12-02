@@ -252,6 +252,21 @@ const selectedBaseBranch = computed<string | null>(() => {
   return null;
 });
 
+function rollupMemberPrs(pr: PullRequest): PullRequest[] {
+  return pr.rollup_members
+    .map((num) => prByNumber.value.get(num))
+    .filter((member): member is PullRequest => member !== undefined);
+}
+
+function isRollupSelected(pr: PullRequest): boolean {
+  const members = rollupMemberPrs(pr).filter((member) => member.is_rollupable);
+  if (members.length === 0) {
+    return false;
+  }
+  const selected = new Set(selectedPrNumbers.value);
+  return members.every((member) => selected.has(member.number));
+}
+
 function isBaseBranchCompatible(pr: PullRequest): boolean {
   return selectedBaseBranch.value === null || pr.base_branch === selectedBaseBranch.value;
 }
@@ -364,6 +379,19 @@ function handleRowClick(event: MouseEvent, row: Row<typeof features, PullRequest
 
   const pr = row.original;
   if (isRollup(pr)) {
+    if (isRollupSelected(pr)) {
+      // Deselect all PRs of the rollup if it is already selected. This is useful when creating
+      // complementary rollups.
+      table.setRowSelection((prev) => {
+        const next = { ...prev };
+        for (const member of rollupMemberPrs(pr)) {
+          delete next[String(member.number)];
+        }
+        return next;
+      });
+      return;
+    }
+
     table.setRowSelection((prev) => {
       const base = selectedBaseBranch.value === pr.base_branch ? prev : {};
       return selectPrsWithMatchingBaseBranch(
@@ -399,7 +427,9 @@ function isRowRollupHovered(row: Row<typeof features, PullRequest>): boolean {
 function computeRowTitle(pr: PullRequest): string {
   const parts: string[] = [`Base branch: ${pr.base_branch}`];
   if (isRollup(pr)) {
-    parts.push("Select PRs of this rollup");
+    parts.push(
+      isRollupSelected(pr) ? "Deselect PRs of this rollup" : "Select PRs of this rollup",
+    );
   }
   if (pr.note) {
     parts.push(`Note: ${pr.note}`);
