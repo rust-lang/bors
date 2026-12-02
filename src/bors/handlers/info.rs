@@ -143,7 +143,7 @@ pub(super) async fn command_info(
 
 #[cfg(test)]
 mod tests {
-    use crate::tests::{BorsTester, WorkflowEvent, run_test};
+    use crate::tests::{BorsTester, User, WorkflowEvent, run_test};
 
     #[sqlx::test(migrator = "crate::MIGRATOR")]
     async fn info_for_unapproved_pr(pool: sqlx::PgPool) {
@@ -173,7 +173,7 @@ mod tests {
                 ctx.get_next_comment_text(()).await?,
                 @"
             ## Status of PR `1`
-            - Commit pr-1-sha approved by: `default-user`
+            - Commit pr-1-sha approved by: `reviewer`
             - PR CI status: successful
             - Mergeable: yes
             "
@@ -191,14 +191,14 @@ mod tests {
             ctx.pr(())
                 .await
                 .expect_unapproved()
-                .expect_approver("default-user");
+                .expect_approver(&User::reviewer().name);
 
             ctx.post_comment("@bors info").await?;
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
             ## Status of PR `1`
-            - Commit pr-1-sha tentatively approved by: `default-user`
+            - Commit pr-1-sha tentatively approved by: `reviewer`
             - PR CI status: pending (elapsed: 0s)
             - Mergeable: yes
             "
@@ -269,7 +269,7 @@ mod tests {
                 ctx.get_next_comment_text(()).await?,
                 @"
             ## Status of PR `1`
-            - Commit pr-1-sha approved by: `default-user`
+            - Commit pr-1-sha approved by: `reviewer`
             - PR CI status: successful
             - Priority: 10
             - Mergeable: yes
@@ -294,7 +294,7 @@ mod tests {
                 ctx.get_next_comment_text(()).await?,
                 @"
             ## Status of PR `1`
-            - Commit pr-1-sha approved by: `default-user`
+            - Commit pr-1-sha approved by: `reviewer`
             - PR CI status: successful
             - Mergeable: yes
             - Auto build has been cancelled

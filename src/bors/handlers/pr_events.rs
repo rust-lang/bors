@@ -360,9 +360,7 @@ mod tests {
             ctx.approve(()).await?;
             ctx.edit_pr((), |_| {}).await?;
 
-            ctx.pr(())
-                .await
-                .expect_approved_by(&User::default_pr_author().name);
+            ctx.pr(()).await.expect_approved_by(&User::reviewer().name);
             Ok(())
         })
         .await;
@@ -528,7 +526,7 @@ mod tests {
                 .expect_mergeable_state(MergeableState::HasConflicts);
             ctx.pr(pr2.id())
                 .await
-                .expect_approved_by(&User::default_pr_author().name);
+                .expect_approved_by(&User::reviewer().name);
 
             Ok(())
         })

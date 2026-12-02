@@ -518,7 +518,7 @@ auto_build_failed = ["+failed"]
             let comment = ctx.get_next_comment_text(()).await?;
             insta::assert_snapshot!(comment, @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `1h`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->
@@ -550,7 +550,7 @@ auto_build_failed = ["+failed"]
             let comment = ctx.get_next_comment_text(()).await?;
             insta::assert_snapshot!(comment, @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `1h`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->

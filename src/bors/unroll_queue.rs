@@ -521,7 +521,7 @@ mod tests {
 
             insta::assert_snapshot!(ctx.unrolled_branch().get_commit().message(), @"
             Unrolled build for #2 in rollup 3
-            Rollup merge of #2 - default-user:pr/2, r=default-user
+            Rollup merge of #2 - default-user:pr/2, r=reviewer
 
             Title of PR 2
 

@@ -997,7 +997,7 @@ merge_queue_enabled = false
                 ctx.get_next_comment_text(()).await?,
                 @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `1h`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->
@@ -1023,7 +1023,7 @@ merge_queue_enabled = false
                   ctx.get_next_comment_text(()).await?,
                   @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `1h 20m`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->
@@ -1049,7 +1049,7 @@ merge_queue_enabled = false
                   ctx.get_next_comment_text(()).await?,
                   @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `3h 25m 45s`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->
@@ -1075,7 +1075,7 @@ merge_queue_enabled = false
                   ctx.get_next_comment_text(()).await?,
                   @r#"
             :sunny: Test successful - [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1)
-            Approved by: `default-user`
+            Approved by: `reviewer`
             Duration: `45s`
             Pushing merge-0-pr-1-d7d45f1f-reauthored-to-bors to `main`...
             <!-- homu: {"type":"BuildCompleted","base_ref":"main","merge_sha":"merge-0-pr-1-d7d45f1f-reauthored-to-bors"} -->
@@ -1738,7 +1738,7 @@ auto_build_failed = ["+foo", "+bar", "-baz"]
             ctx.post_comment(Comment::new(pr2.id(), "@bors r+ p=100"))
                 .await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(pr2.id()).await?, @"
-            :pushpin: Commit pr-2-sha has been approved by `default-user`
+            :pushpin: Commit pr-2-sha has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             ");
@@ -1915,7 +1915,7 @@ also include this pls"
             ctx.start_and_finish_auto_build(()).await?;
 
             insta::assert_snapshot!(ctx.auto_branch().get_commit().message(), @"
-            Auto merge of #1 - default-user:pr/1, r=default-user
+            Auto merge of #1 - default-user:pr/1, r=reviewer
 
             Title of PR 1
 

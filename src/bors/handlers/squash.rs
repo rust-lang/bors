@@ -986,7 +986,7 @@ also include this pls
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit sha2-reauthored-to-git-user has been approved by `default-user`
+            :pushpin: Commit sha2-reauthored-to-git-user has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             "
@@ -997,7 +997,7 @@ also include this pls
 
             ctx.pr(())
                 .await
-                .expect_approved_by(&User::default_pr_author().name)
+                .expect_approved_by(&User::reviewer().name)
                 .expect_approved_sha("sha2-reauthored-to-git-user");
             Ok(())
         })
@@ -1030,7 +1030,7 @@ unapproved = ["-approved", "+unapproved"]
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit sha2-reauthored-to-git-user has been approved by `default-user`
+            :pushpin: Commit sha2-reauthored-to-git-user has been approved by `reviewer`
 
             It is now in the [queue](https://bors-test.com/queue/borstest) for this repository.
             "
@@ -1064,7 +1064,7 @@ unapproved = ["-approved", "+unapproved"]
             insta::assert_snapshot!(
                 ctx.get_next_comment_text(()).await?,
                 @"
-            :pushpin: Commit sha2-reauthored-to-git-user has been tentatively approved by `default-user`
+            :pushpin: Commit sha2-reauthored-to-git-user has been tentatively approved by `reviewer`
 
             It will be put into the [queue](https://bors-test.com/queue/borstest) for this repository once PR CI succeeds.
             "
