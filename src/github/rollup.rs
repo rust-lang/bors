@@ -362,10 +362,34 @@ async fn create_rollup(
     }
 
     fn render_pr_for_rollup(gh_client: &GithubRepositoryClient, pr: &PullRequestModel) -> String {
+        let meta_info = [
+            match pr.rollup {
+                // Not interesting
+                Some(RollupMode::Always | RollupMode::Maybe) | None => None,
+                // Interesting
+                Some(mode) => Some(mode.to_string()),
+            },
+            pr.note().map(|s| {
+                if s == "rust-timer" {
+                    "perf-sensitive".to_string()
+                } else {
+                    s.to_string()
+                }
+            }),
+        ]
+        .iter()
+        .flatten()
+        .join(", ");
+
         format!(
-            " - {}#{}\n",
+            " - {}#{}{}\n",
             gh_client.repository(),
             pr.number.0,
+            if !meta_info.is_empty() {
+                format!(" ({meta_info})")
+            } else {
+                String::new()
+            }
         )
     }
 
@@ -961,6 +985,45 @@ pub mod tests {
         r? @ghost
 
         [Create a similar rollup](https://bors-test.com/queue/borstest?prs=2,3)
+        <!-- homu-ignore:end -->
+        ");
+    }
+
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rollup_iffy_note(pool: sqlx::PgPool) {
+        let gh = run_test((pool, rollup_state()), async |ctx: &mut BorsTester| {
+            let pr2 = ctx.open_pr((), |_| {}).await?;
+            let pr3 = ctx.open_pr((), |_| {}).await?;
+            let pr4 = ctx.open_pr((), |_| {}).await?;
+            ctx.approve(pr2.id()).await?;
+            ctx.post_comment(Comment::new(pr2.id(), "@bors rollup=iffy"))
+                .await?;
+            ctx.approve(pr3.id()).await?;
+            ctx.post_comment(Comment::new(pr3.id(), "@bors note=rust-timer"))
+                .await?;
+            ctx.approve(pr4.id()).await?;
+            ctx.post_comment(Comment::new(
+                pr4.id(),
+                "@bors rollup=iffy note=\"a very strange pr\"",
+            ))
+            .await?;
+
+            make_rollup(ctx, &[&pr2, &pr3, &pr4]).await?;
+            Ok(())
+        })
+        .await;
+        let repo = gh.get_repo(());
+        insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
+        Successful merges:
+
+         - rust-lang/borstest#2 (iffy)
+         - rust-lang/borstest#4 (iffy, a very strange pr)
+         - rust-lang/borstest#3 (perf-sensitive)
+
+        <!-- homu-ignore:start -->
+        r? @ghost
+
+        [Create a similar rollup](https://bors-test.com/queue/borstest?prs=2,3,4)
         <!-- homu-ignore:end -->
         ");
     }
