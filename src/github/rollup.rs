@@ -1,7 +1,7 @@
 use super::{CommitSha, GithubRepoName, PullRequest, PullRequestNumber};
 use crate::PgDbClient;
 use crate::bors::{BuildKind, RollupMode, make_text_ignored_by_bors, normalize_merge_message};
-use crate::database::{BuildModel, QueueStatus, RegisterRollupMemberParams};
+use crate::database::{BuildModel, PullRequestModel, QueueStatus, RegisterRollupMemberParams};
 use crate::github::api::client::GithubRepositoryClient;
 use crate::github::api::operations::{ForcePush, MergeError};
 use crate::github::oauth::{OAuthClient, UserGitHubClient};
@@ -361,23 +361,23 @@ async fn create_rollup(
         }
     }
 
-    let mut body = "Successful merges:\n\n".to_string();
-    for successful_merge in &successes {
-        body.push_str(&format!(
+    fn render_pr_for_rollup(gh_client: &GithubRepositoryClient, pr: &PullRequestModel) -> String {
+        format!(
             " - {}#{}\n",
             gh_client.repository(),
-            successful_merge.member.number.0,
-        ));
+            pr.number.0,
+        )
+    }
+
+    let mut body = "Successful merges:\n\n".to_string();
+    for successful_merge in &successes {
+        body.push_str(&render_pr_for_rollup(gh_client, &successful_merge.member));
     }
 
     if !failures.is_empty() {
         body.push_str("\nFailed merges:\n\n");
         for pr in &failures {
-            body.push_str(&format!(
-                " - {}#{}\n",
-                gh_client.repository(),
-                pr.number.0,
-            ));
+            body.push_str(&render_pr_for_rollup(gh_client, pr));
         }
     }
 
