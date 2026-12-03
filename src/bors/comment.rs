@@ -162,50 +162,7 @@ pub fn build_failed_comment(
         .map(|w| format!("[{}]({})", w.workflow_run.name, w.workflow_run.url));
     if !failed_workflows.is_empty() {
         write!(msg, ": {}", workflow_links.join(", ")).unwrap();
-
-        let mut failed_jobs: Vec<Job> = failed_workflows
-            .into_iter()
-            .flat_map(|w| w.failed_jobs)
-            // When multiple jobs are executed and one fails, the rest is cancelled.
-            // But showing the cancelled jobs as failed is not very useful, so we filter them out
-            .filter(|j| j.conclusion != Some(Conclusion::Cancelled))
-            .collect();
-        failed_jobs.sort_by(|l, r| l.name.cmp(&r.name));
-
-        if !failed_jobs.is_empty() {
-            write!(msg, ". Failed {}:\n\n", pluralize("job", failed_jobs.len())).unwrap();
-
-            let max_jobs_to_show = 5;
-            for job in failed_jobs.iter().take(max_jobs_to_show) {
-                // Ignore this special conclusion job, as it's not very useful to show its error
-                if job.name == "bors build finished" {
-                    continue;
-                }
-
-                let logs_url = job.html_url.to_string();
-                let enhanced_logs_url = format!(
-                    "https://triage.rust-lang.org/gha-logs/{}/{}/{}",
-                    repo.owner(),
-                    repo.name(),
-                    job.id
-                );
-                writeln!(
-                    msg,
-                    "- `{}` ([web logs]({}), [enhanced plaintext logs]({}))",
-                    job.name, logs_url, enhanced_logs_url
-                )
-                .unwrap();
-            }
-            if failed_jobs.len() > max_jobs_to_show {
-                let remaining = failed_jobs.len() - max_jobs_to_show;
-                writeln!(
-                    msg,
-                    "- (and {remaining} other {})",
-                    pluralize("job", remaining)
-                )
-                .unwrap();
-            }
-        }
+        write!(msg, "{}", format_failed_jobs(failed_workflows, repo)).unwrap();
     }
 
     if let Some(error_context) = error_context {
@@ -213,6 +170,57 @@ pub fn build_failed_comment(
     }
 
     Comment::new(msg)
+}
+
+pub fn format_failed_jobs(
+    failed_workflows: Vec<FailedWorkflowRun>,
+    repo: &GithubRepoName,
+) -> String {
+    let mut msg = String::new();
+    let mut failed_jobs: Vec<Job> = failed_workflows
+        .into_iter()
+        .flat_map(|w| w.failed_jobs)
+        // When multiple jobs are executed and one fails, the rest is cancelled.
+        // But showing the cancelled jobs as failed is not very useful, so we filter them out
+        .filter(|j| j.conclusion != Some(Conclusion::Cancelled))
+        .collect();
+    failed_jobs.sort_by(|l, r| l.name.cmp(&r.name));
+
+    if !failed_jobs.is_empty() {
+        write!(msg, ". Failed {}:\n\n", pluralize("job", failed_jobs.len())).unwrap();
+
+        let max_jobs_to_show = 5;
+        for job in failed_jobs.iter().take(max_jobs_to_show) {
+            // Ignore this special conclusion job, as it's not very useful to show its error
+            if job.name == "bors build finished" {
+                continue;
+            }
+
+            let logs_url = job.html_url.to_string();
+            let enhanced_logs_url = format!(
+                "https://triage.rust-lang.org/gha-logs/{}/{}/{}",
+                repo.owner(),
+                repo.name(),
+                job.id
+            );
+            writeln!(
+                msg,
+                "- `{}` ([web logs]({}), [enhanced plaintext logs]({}))",
+                job.name, logs_url, enhanced_logs_url
+            )
+            .unwrap();
+        }
+        if failed_jobs.len() > max_jobs_to_show {
+            let remaining = failed_jobs.len() - max_jobs_to_show;
+            writeln!(
+                msg,
+                "- (and {remaining} other {})",
+                pluralize("job", remaining)
+            )
+            .unwrap();
+        }
+    }
+    msg
 }
 
 pub fn try_build_started_comment(
