@@ -2791,6 +2791,20 @@ I am markdown HTML comment
         "#);
     }
 
+    #[test]
+    fn parse_treeclosed_without_prio() {
+        let cmds = parse_commands(r#"@bors treeclosed"#);
+        insta::assert_debug_snapshot!(cmds, @r#"
+        [
+            Err(
+                UnknownCommand(
+                    "treeclosed",
+                ),
+            ),
+        ]
+        "#);
+    }
+
     fn parse_commands(text: &str) -> Vec<Result<BorsCommand, CommandParseError>> {
         CommandParser::new("@bors".to_string().into()).parse_commands(text)
     }
