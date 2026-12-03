@@ -101,6 +101,7 @@ pub fn format_help() -> &'static str {
         BorsCommand::TreeClosed { .. } => {}
         BorsCommand::Retry => {}
         BorsCommand::Cancel => {}
+        BorsCommand::Cause { .. } => {}
     }
 
     r#"
@@ -125,6 +126,7 @@ For example: `@bors r+ squash rollup` will squash the PR, approve it, and mark i
 
 ## PR management: Other
 - `r-`: Unapprove this PR
+- `cause <PR>`: Unapprove a member of a rollup, and send a comment with the logs of the failed job(s) to that member.
 - `delegate[=<user>] [try|review]`: Delegate permissions for running try builds or approving to the PR author or the specified `<user>`.
     - If no `<user>` is specified, the PR author is delegated the permission.
     - The default permission is `review`.

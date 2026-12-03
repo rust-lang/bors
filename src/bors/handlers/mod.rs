@@ -637,6 +637,7 @@ async fn handle_comment(
                         .instrument(span)
                         .await
                     }
+                    BorsCommand::Cause { .. } => todo!(),
                     BorsCommand::SquashAndChangeQueueState {
                         commit_message,
                         queue_properties: approval_info,
