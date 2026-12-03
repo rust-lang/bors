@@ -477,6 +477,9 @@ fn parser_tree_ops(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> Pars
         CommandPart::Bare("treeclosed-") | CommandPart::Bare("treeopen") => {
             Some(Ok(BorsCommand::OpenTree))
         }
+        CommandPart::Bare("treeclosed") => Some(Err(CommandParseError::ValidationError(
+            "The `treeclosed` command requires a priority: `treeclosed=<INT>`".into(),
+        ))),
         CommandPart::KeyValue {
             key: "treeclosed",
             value,
@@ -2786,6 +2789,20 @@ I am markdown HTML comment
                         ),
                     },
                 },
+            ),
+        ]
+        "#);
+    }
+
+    #[test]
+    fn parse_treeclosed_without_prio() {
+        let cmds = parse_commands(r#"@bors treeclosed"#);
+        insta::assert_debug_snapshot!(cmds, @r#"
+        [
+            Err(
+                ValidationError(
+                    "The `treeclosed` command requires a priority: `treeclosed=<INT>`",
+                ),
             ),
         ]
         "#);
