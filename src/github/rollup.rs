@@ -364,10 +364,9 @@ async fn create_rollup(
     let mut body = "Successful merges:\n\n".to_string();
     for successful_merge in &successes {
         body.push_str(&format!(
-            " - {}#{} ({})\n",
+            " - {}#{}\n",
             gh_client.repository(),
             successful_merge.member.number.0,
-            successful_merge.member.title
         ));
     }
 
@@ -375,10 +374,9 @@ async fn create_rollup(
         body.push_str("\nFailed merges:\n\n");
         for pr in &failures {
             body.push_str(&format!(
-                " - {}#{} ({})\n",
+                " - {}#{}\n",
                 gh_client.repository(),
                 pr.number.0,
-                pr.title
             ));
         }
     }
@@ -711,13 +709,13 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
-         - rust-lang/borstest#5 (Title of PR 5)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
+         - rust-lang/borstest#5
 
         Failed merges:
 
-         - rust-lang/borstest#4 (Title of PR 4)
+         - rust-lang/borstest#4
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -755,8 +753,8 @@ pub mod tests {
         insta::assert_snapshot!(gh.get_repo(()).lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
 
         > [!WARNING]
         > This rollup conflicts with pending auto build #1 and may need to be recreated if the pending build succeeds.
@@ -867,12 +865,12 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#4 (Title of PR 4)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#4
 
         Failed merges:
 
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#3
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -915,8 +913,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -956,8 +954,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -999,8 +997,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1037,10 +1035,10 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#3 (Title of PR 3)
-         - rust-lang/borstest#4 (Title of PR 4)
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#5 (Title of PR 5)
+         - rust-lang/borstest#3
+         - rust-lang/borstest#4
+         - rust-lang/borstest#2
+         - rust-lang/borstest#5
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1068,8 +1066,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2
+         - rust-lang/borstest#3
 
         <!-- homu-ignore:start -->
         r? @ghost
