@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::bors::command::{BorsCommand, CommandParseError};
 use crate::bors::event::{BorsGlobalEvent, BorsRepositoryEvent, PullRequestComment};
 use crate::bors::handlers::autobuild::{command_cancel, command_retry};
+use crate::bors::handlers::cause::command_cause;
 use crate::bors::handlers::help::command_help;
 use crate::bors::handlers::info::command_info;
 use crate::bors::handlers::ping::command_ping;
@@ -50,6 +51,7 @@ use review::{command_delegate, command_undelegate};
 use tracing::{Instrument, debug_span};
 
 mod autobuild;
+mod cause;
 mod help;
 mod info;
 mod ping;
@@ -637,7 +639,19 @@ async fn handle_comment(
                         .instrument(span)
                         .await
                     }
-                    BorsCommand::Cause { .. } => todo!(),
+                    BorsCommand::Cause { cause_pr } => {
+                        let span = tracing::info_span!("Cause");
+                        command_cause(
+                            repo,
+                            database,
+                            pr,
+                            &comment.author,
+                            &comment.html_url,
+                            cause_pr,
+                        )
+                        .instrument(span)
+                        .await
+                    }
                     BorsCommand::SquashAndChangeQueueState {
                         commit_message,
                         queue_properties: approval_info,
