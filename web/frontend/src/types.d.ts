@@ -65,4 +65,5 @@ interface Data {
   selected_rollup_prs: number[];
   pending_builds: PendingBuild[];
   prs: PullRequest[];
+  rustc_perf_note: string;
 }

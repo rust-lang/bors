@@ -1,12 +1,16 @@
 use super::{CommitSha, GithubRepoName, PullRequest, PullRequestNumber};
 use crate::PgDbClient;
-use crate::bors::{BuildKind, RollupMode, make_text_ignored_by_bors, normalize_merge_message};
-use crate::database::{BuildModel, QueueStatus, RegisterRollupMemberParams};
+use crate::bors::{
+    BuildKind, COMMIT_BLOCK_END, COMMIT_BLOCK_START, IGNORE_BLOCK_END, IGNORE_BLOCK_START,
+    RollupMode, make_text_ignored_by_bors, normalize_merge_message,
+};
+use crate::database::{BuildModel, PullRequestModel, QueueStatus, RegisterRollupMemberParams};
 use crate::github::api::client::GithubRepositoryClient;
 use crate::github::api::operations::{ForcePush, MergeError};
 use crate::github::oauth::{OAuthClient, UserGitHubClient};
 use crate::permissions::PermissionType;
 use crate::server::ServerStateRef;
+use crate::templates::RUSTC_PERF_NOTE;
 use crate::utils::sort_queue::sort_queue_prs;
 use anyhow::Context;
 use axum::extract::{Query, State};
@@ -361,25 +365,48 @@ async fn create_rollup(
         }
     }
 
+    fn render_pr_for_rollup(gh_client: &GithubRepositoryClient, pr: &PullRequestModel) -> String {
+        let meta_info = [
+            match pr.rollup {
+                // Not interesting
+                Some(RollupMode::Always | RollupMode::Maybe) | None => None,
+                // Interesting
+                Some(mode) => Some(mode.to_string()),
+            },
+            pr.note().map(|s| {
+                if s == RUSTC_PERF_NOTE {
+                    "perf-sensitive".to_string()
+                } else {
+                    s.to_string()
+                }
+            }),
+        ]
+        .iter()
+        .flatten()
+        .join(", ");
+
+        format!(
+            " - {}#{} {COMMIT_BLOCK_START}({}){COMMIT_BLOCK_END} {}\n",
+            gh_client.repository(),
+            pr.number.0,
+            pr.title,
+            if !meta_info.is_empty() {
+                format!("{IGNORE_BLOCK_START}({meta_info}){IGNORE_BLOCK_END}")
+            } else {
+                String::new()
+            }
+        )
+    }
+
     let mut body = "Successful merges:\n\n".to_string();
     for successful_merge in &successes {
-        body.push_str(&format!(
-            " - {}#{} ({})\n",
-            gh_client.repository(),
-            successful_merge.member.number.0,
-            successful_merge.member.title
-        ));
+        body.push_str(&render_pr_for_rollup(gh_client, &successful_merge.member));
     }
 
     if !failures.is_empty() {
         body.push_str("\nFailed merges:\n\n");
         for pr in &failures {
-            body.push_str(&format!(
-                " - {}#{} ({})\n",
-                gh_client.repository(),
-                pr.number.0,
-                pr.title
-            ));
+            body.push_str(&render_pr_for_rollup(gh_client, pr));
         }
     }
 
@@ -711,13 +738,13 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
-         - rust-lang/borstest#5 (Title of PR 5)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
+         - rust-lang/borstest#5 <!-- bors-commit:start (Title of PR 5) bors-commit:end --> 
 
         Failed merges:
 
-         - rust-lang/borstest#4 (Title of PR 4)
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -755,8 +782,8 @@ pub mod tests {
         insta::assert_snapshot!(gh.get_repo(()).lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         > [!WARNING]
         > This rollup conflicts with pending auto build #1 and may need to be recreated if the pending build succeeds.
@@ -867,12 +894,12 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#4 (Title of PR 4)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
 
         Failed merges:
 
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -915,8 +942,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -956,13 +983,52 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
 
         [Create a similar rollup](https://bors-test.com/queue/borstest?prs=2,3)
+        <!-- homu-ignore:end -->
+        ");
+    }
+
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rollup_iffy_note(pool: sqlx::PgPool) {
+        let gh = run_test((pool, rollup_state()), async |ctx: &mut BorsTester| {
+            let pr2 = ctx.open_pr((), |_| {}).await?;
+            let pr3 = ctx.open_pr((), |_| {}).await?;
+            let pr4 = ctx.open_pr((), |_| {}).await?;
+            ctx.approve(pr2.id()).await?;
+            ctx.post_comment(Comment::new(pr2.id(), "@bors rollup=iffy"))
+                .await?;
+            ctx.approve(pr3.id()).await?;
+            ctx.post_comment(Comment::new(pr3.id(), "@bors note=rust-timer"))
+                .await?;
+            ctx.approve(pr4.id()).await?;
+            ctx.post_comment(Comment::new(
+                pr4.id(),
+                "@bors rollup=iffy note=\"a very strange pr\"",
+            ))
+            .await?;
+
+            make_rollup(ctx, &[&pr2, &pr3, &pr4]).await?;
+            Ok(())
+        })
+        .await;
+        let repo = gh.get_repo(());
+        insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
+        Successful merges:
+
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> <!-- homu-ignore:start -->(iffy)<!-- homu-ignore:end -->
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> <!-- homu-ignore:start -->(iffy, a very strange pr)<!-- homu-ignore:end -->
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> <!-- homu-ignore:start -->(rust-timer)<!-- homu-ignore:end -->
+
+        <!-- homu-ignore:start -->
+        r? @ghost
+
+        [Create a similar rollup](https://bors-test.com/queue/borstest?prs=2,3,4)
         <!-- homu-ignore:end -->
         ");
     }
@@ -999,8 +1065,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1037,10 +1103,10 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#3 (Title of PR 3)
-         - rust-lang/borstest#4 (Title of PR 4)
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#5 (Title of PR 5)
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#5 <!-- bors-commit:start (Title of PR 5) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1068,8 +1134,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 (Title of PR 2)
-         - rust-lang/borstest#3 (Title of PR 3)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost

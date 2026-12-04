@@ -36,6 +36,7 @@ const props = defineProps<{
   averageBuildDurationMs: number;
   nowMs: number;
   hoveredBuildPr: number | null;
+  rustcPerfNote: string;
 }>();
 
 const emit = defineEmits<{
@@ -64,7 +65,7 @@ const features = tableFeatures({
 // This is a special note added by rustc-perf when it performs a try benchmark on a PR
 // and the result is significant.
 function hasSignificantPerf(pr: PullRequest): boolean {
-  return pr.note === "rustc-perf";
+  return pr.note === props.rustcPerfNote;
 }
 
 function hasNoteStar(pr: PullRequest): boolean {

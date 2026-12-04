@@ -13,6 +13,8 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 use std::time::Duration;
 
+pub const RUSTC_PERF_NOTE: &str = "rustc-perf";
+
 /// Build status to display on the queue page.
 fn status_text(pr: &PullRequestModel) -> &'static str {
     match pr.queue_status() {
@@ -122,6 +124,7 @@ pub struct QueueData {
     // Pending auto build(s)
     pub pending_builds: Vec<PendingBuildView>,
     pub prs: Vec<PullRequestView>,
+    pub rustc_perf_note: &'static str,
 }
 
 pub struct PendingWorkflow {
