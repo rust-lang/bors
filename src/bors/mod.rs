@@ -360,8 +360,10 @@ const IGNORE_BLOCK_START: &str = "<!-- homu-ignore:start -->";
 /// HTML comment that marks the end of a bors ignore block.
 const IGNORE_BLOCK_END: &str = "<!-- homu-ignore:end -->";
 
-pub const KEEP_BLOCK_START: &str = "<!-- homu-keep:start (";
-pub const KEEP_BLOCK_END: &str = ") homu-keep:end -->";
+/// HTML comment that is not visible in a GitHub PR description, but is visible in the
+/// generated auto-commit message
+pub const COMMIT_BLOCK_START: &str = "<!-- homu-commit:start <";
+pub const COMMIT_BLOCK_END: &str = "> homu-commit:end -->";
 
 /// Returns a string with the given content that will be ignored by bors on GitHub.
 pub fn make_text_ignored_by_bors(text: &str) -> String {
@@ -379,12 +381,12 @@ pub fn normalize_merge_message(message: &str) -> String {
             .build()
             .unwrap()
     });
-    let mut message = IGNORE_REGEX.replace_all(message, "").to_string();
+    let message = IGNORE_REGEX.replace_all(message, "").to_string();
 
-    // Remove homu-keeps
+    // Remove commit block header and footer, while keeping the content
     message
-        .replace(KEEP_BLOCK_START, "")
-        .replace(KEEP_BLOCK_END, "")
+        .replace(COMMIT_BLOCK_START, "")
+        .replace(COMMIT_BLOCK_END, "")
 }
 
 pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: MergeType) -> String {
