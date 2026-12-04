@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import {computed, ref, watch} from "vue";
 import {
   columnFilteringFeature,
   columnGroupingFeature,
@@ -22,7 +22,7 @@ import {
   type Row,
   type RowSelectionState,
 } from "@tanstack/vue-table";
-import { calculateProgressPct, formatDurationMs, formatTimestamp } from "../time";
+import {calculateProgressPct, formatDurationMs, formatTimestamp} from "../time";
 
 const DEFAULT_PAGE_SIZE = 75;
 type PageItem = number | "ellipsis";
@@ -132,7 +132,9 @@ const columns = columnHelper.columns([
   }),
 ]);
 
-const prByNumber = computed(() => new Map(props.prs.map((pr) => [pr.number, pr])));
+const prByNumber = computed(
+  () => new Map(props.prs.map((pr) => [pr.number, pr])),
+);
 
 function isNonDefaultBaseBranch(pr: PullRequest): boolean {
   return pr.base_branch !== "main" && pr.base_branch !== "master";
@@ -146,8 +148,10 @@ function selectPrsWithMatchingBaseBranch(
   prs: Array<PullRequest | undefined>,
   initialBranch: string | null = null,
 ): RowSelectionState {
-  const selected: RowSelectionState = { ...base };
-  const pulls = prs.filter((pr): pr is PullRequest => pr !== undefined && pr.is_rollupable);
+  const selected: RowSelectionState = {...base};
+  const pulls = prs.filter(
+    (pr): pr is PullRequest => pr !== undefined && pr.is_rollupable,
+  );
   if (pulls.length === 0) {
     return selected;
   }
@@ -175,14 +179,16 @@ function handleGroupByChange(event: Event) {
     table.setSorting([]);
   } else {
     table.setGrouping([value]);
-    table.setSorting([{ id: value, desc: false }]);
+    table.setSorting([{id: value, desc: false}]);
   }
   table.setExpanded(true);
 }
 
 function tokenizeSearchQuery(query: string): string[] {
-  return Array.from(query.matchAll(/"([^"]*)"|(\S+)/g), (match) => match[1] ?? match[2] ?? "")
-    .filter((token) => token.length > 0);
+  return Array.from(
+    query.matchAll(/"([^"]*)"|(\S+)/g),
+    (match) => match[1] ?? match[2] ?? "",
+  ).filter((token) => token.length > 0);
 }
 
 const multiWordRowFilter: FilterFn<typeof features, PullRequest> = (
@@ -190,7 +196,9 @@ const multiWordRowFilter: FilterFn<typeof features, PullRequest> = (
   _columnId,
   filterValue,
 ) => {
-  const query = String(filterValue ?? "").trim().toLowerCase();
+  const query = String(filterValue ?? "")
+    .trim()
+    .toLowerCase();
   if (query === "") {
     return true;
   }
@@ -223,10 +231,12 @@ const table = useTable({
   data: computed(() => props.prs),
   getRowId: (pr: PullRequest) => String(pr.number),
   enableRowSelection: (row) =>
-    !row.getIsGrouped() && row.original.is_rollupable && isBaseBranchCompatible(row.original),
+    !row.getIsGrouped() &&
+    row.original.is_rollupable &&
+    isBaseBranchCompatible(row.original),
   isRowRangeSelectionEvent: (event) =>
     selectedBaseBranch.value !== null &&
-    Boolean((event as { shiftKey?: boolean }).shiftKey),
+    Boolean((event as {shiftKey?: boolean}).shiftKey),
   globalFilterFn: multiWordRowFilter,
   groupedColumnMode: false,
   autoResetExpanded: false,
@@ -268,7 +278,10 @@ function isRollupSelected(pr: PullRequest): boolean {
 }
 
 function isBaseBranchCompatible(pr: PullRequest): boolean {
-  return selectedBaseBranch.value === null || pr.base_branch === selectedBaseBranch.value;
+  return (
+    selectedBaseBranch.value === null ||
+    pr.base_branch === selectedBaseBranch.value
+  );
 }
 
 watch(
@@ -276,7 +289,7 @@ watch(
   (nums) => {
     emit("selectedChange", nums);
   },
-  { immediate: true },
+  {immediate: true},
 );
 
 const filteredSelectedCount = computed(
@@ -302,15 +315,31 @@ const pageItems = computed<PageItem[]>(() => {
     return [];
   }
   if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i);
+    return Array.from({length: total}, (_, i) => i);
   }
   if (current < 4) {
     return [0, 1, 2, 3, 4, "ellipsis", total - 1];
   }
   if (current > total - 5) {
-    return [0, "ellipsis", total - 5, total - 4, total - 3, total - 2, total - 1];
+    return [
+      0,
+      "ellipsis",
+      total - 5,
+      total - 4,
+      total - 3,
+      total - 2,
+      total - 1,
+    ];
   }
-  return [0, "ellipsis", current - 1, current, current + 1, "ellipsis", total - 1];
+  return [
+    0,
+    "ellipsis",
+    current - 1,
+    current,
+    current + 1,
+    "ellipsis",
+    total - 1,
+  ];
 });
 
 const paginationInfoText = computed(() => {
@@ -318,13 +347,18 @@ const paginationInfoText = computed(() => {
   const filteredEntries = table.getFilteredRowModel().rows.length;
   const prePaginatedRows = table.getPrePaginatedRowModel().rows;
   const pageRows = table.getRowModel().rows;
-  const { pageIndex, pageSize } = table.atoms.pagination.get();
+  const {pageIndex, pageSize} = table.atoms.pagination.get();
 
   const prRowsBefore = prePaginatedRows
     .slice(0, pageIndex * pageSize)
     .reduce(
       (count, row) =>
-        count + (row.getIsGrouped() ? (row.getIsExpanded() ? row.subRows.length : 0) : 1),
+        count +
+        (row.getIsGrouped()
+          ? row.getIsExpanded()
+            ? row.subRows.length
+            : 0
+          : 1),
       0,
     );
   const prRowsOnPage = pageRows.filter((row) => !row.getIsGrouped()).length;
@@ -347,7 +381,9 @@ function formatGroupLabel(value: unknown): string {
 const hoveredRollupMembers = ref<Set<number>>(new Set());
 
 function handleRowMouseEnter(pr: PullRequest) {
-  hoveredRollupMembers.value = isRollup(pr) ? new Set(pr.rollup_members) : new Set();
+  hoveredRollupMembers.value = isRollup(pr)
+    ? new Set(pr.rollup_members)
+    : new Set();
 }
 
 function handleTableMouseLeave() {
@@ -361,9 +397,15 @@ function handleToggleAllRowsSelected(event: Event) {
     return;
   }
 
-  const filteredPrs = table.getPreGroupedRowModel().flatRows.map((row) => row.original);
+  const filteredPrs = table
+    .getPreGroupedRowModel()
+    .flatRows.map((row) => row.original);
   const prev = table.atoms.rowSelection.get();
-  const next = selectPrsWithMatchingBaseBranch(prev, filteredPrs, selectedBaseBranch.value);
+  const next = selectPrsWithMatchingBaseBranch(
+    prev,
+    filteredPrs,
+    selectedBaseBranch.value,
+  );
   if (Object.keys(next).every((id) => prev[id])) {
     input.checked = false;
     return;
@@ -371,7 +413,10 @@ function handleToggleAllRowsSelected(event: Event) {
   table.setRowSelection(next);
 }
 
-function handleRowClick(event: MouseEvent, row: Row<typeof features, PullRequest>) {
+function handleRowClick(
+  event: MouseEvent,
+  row: Row<typeof features, PullRequest>,
+) {
   const target = event.target as HTMLElement | null;
   if (!target || target.closest("a, td.select-checkbox")) {
     return;
@@ -383,7 +428,7 @@ function handleRowClick(event: MouseEvent, row: Row<typeof features, PullRequest
       // Deselect all PRs of the rollup if it is already selected. This is useful when creating
       // complementary rollups.
       table.setRowSelection((prev) => {
-        const next = { ...prev };
+        const next = {...prev};
         for (const member of rollupMemberPrs(pr)) {
           delete next[String(member.number)];
         }
@@ -427,13 +472,19 @@ function isRowRollupHovered(row: Row<typeof features, PullRequest>): boolean {
 function computeRowTitle(pr: PullRequest): string {
   const parts: string[] = [];
   if (props.treeClosed && isRowTreeClosed(pr)) {
-    const reason = props.treeClosed.reason ? ` (${props.treeClosed.reason})` : "";
-    parts.push(`Paused: tree is closed below priority ${props.treeClosed.priority}${reason}`);
+    const reason = props.treeClosed.reason
+      ? ` (${props.treeClosed.reason})`
+      : "";
+    parts.push(
+      `Paused: tree is closed below priority ${props.treeClosed.priority}${reason}`,
+    );
   }
   parts.push(`Base branch: ${pr.base_branch}`);
   if (isRollup(pr)) {
     parts.push(
-      isRollupSelected(pr) ? "Deselect PRs of this rollup" : "Select PRs of this rollup",
+      isRollupSelected(pr)
+        ? "Deselect PRs of this rollup"
+        : "Select PRs of this rollup",
     );
   }
   if (pr.note) {
@@ -504,13 +555,18 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
       <input
         :value="String(table.atoms.globalFilter.get() ?? '')"
         type="search"
-        @input="table.setGlobalFilter(($event.target as HTMLInputElement).value)"
+        @input="
+          table.setGlobalFilter(($event.target as HTMLInputElement).value)
+        "
       />
     </label>
 
     <label>
       Group by:
-      <select :value="table.atoms.grouping.get()[0] ?? ''" @change="handleGroupByChange">
+      <select
+        :value="table.atoms.grouping.get()[0] ?? ''"
+        @change="handleGroupByChange"
+      >
         <option value="">None</option>
         <option value="status">Status</option>
         <option value="mergeable">Mergeable</option>
@@ -523,13 +579,18 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
   <div class="table-wrapper">
     <table class="data-table queue-table">
       <thead>
-        <tr v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+        <tr
+          v-for="headerGroup in table.getHeaderGroups()"
+          :key="headerGroup.id"
+        >
           <th
             v-for="header in headerGroup.headers"
             :key="header.id"
             :class="{
               'select-checkbox': header.column.id === 'select',
-              'num-col': header.column.id === 'number' || header.column.id === 'priority',
+              'num-col':
+                header.column.id === 'number' ||
+                header.column.id === 'priority',
               'status-col': header.column.id === 'status',
               title: header.column.id === 'title',
               sortable: header.column.getCanSort(),
@@ -540,8 +601,12 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
               v-if="header.column.id === 'select'"
               type="checkbox"
               aria-label="Select all rollupable pull requests"
-              :checked="filteredSelectedCount > 0 && table.getIsAllRowsSelected()"
-              :indeterminate="filteredSelectedCount > 0 && !table.getIsAllRowsSelected()"
+              :checked="
+                filteredSelectedCount > 0 && table.getIsAllRowsSelected()
+              "
+              :indeterminate="
+                filteredSelectedCount > 0 && !table.getIsAllRowsSelected()
+              "
               @change="handleToggleAllRowsSelected"
             />
             <template v-else-if="!header.isPlaceholder">
@@ -557,7 +622,11 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
       <tbody @mouseleave="handleTableMouseLeave">
         <tr v-if="table.getRowModel().rows.length === 0">
           <td :colspan="table.getAllLeafColumns().length" class="empty-row">
-            {{ props.prs.length === 0 ? "No data available in table" : "No matching records found" }}
+            {{
+              props.prs.length === 0
+                ? "No data available in table"
+                : "No matching records found"
+            }}
           </td>
         </tr>
 
@@ -569,8 +638,12 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
             @click="row.toggleExpanded()"
           >
             <td :colspan="table.getAllLeafColumns().length">
-              <span class="group-toggle">{{ row.getIsExpanded() ? "▼" : "▶" }}</span>
-              {{ formatGroupLabel(row.groupingValue) }} ({{ row.subRows.length }})
+              <span class="group-toggle">{{
+                row.getIsExpanded() ? "▼" : "▶"
+              }}</span>
+              {{ formatGroupLabel(row.groupingValue) }} ({{
+                row.subRows.length
+              }})
             </td>
           </tr>
 
@@ -606,13 +679,14 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
 
             <td class="num-col">
               <a :href="`${repoUrl}/pull/${row.original.number}`">
-                {{ row.original.number }}<template v-if="hasNoteStar(row.original)">*</template>
+                {{ row.original.number
+                }}<template v-if="hasNoteStar(row.original)">*</template>
               </a>
             </td>
 
             <td
               class="status"
-              :class="{ 'has-progress': pendingByPr.has(row.original.number) }"
+              :class="{'has-progress': pendingByPr.has(row.original.number)}"
               :data-status="row.original.status"
               :title="pendingStatusTitle(row.original)"
             >
@@ -624,7 +698,9 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-label="Build progress"
-                :style="{ width: `calc(${pendingProgressPct(row.original)}% - 6px)` }"
+                :style="{
+                  width: `calc(${pendingProgressPct(row.original)}% - 6px)`,
+                }"
               ></div>
 
               <div v-if="row.original.status === 'pending'">
@@ -634,7 +710,8 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
                 >
                   pending
                 </a>
-                <template v-else>pending</template>{{ pendingElapsedText(row.original) }}
+                <template v-else>pending</template
+                >{{ pendingElapsedText(row.original) }}
               </div>
               <template v-else>{{ row.original.status }}</template>
             </td>
@@ -654,7 +731,9 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
               </span>
             </td>
             <td>{{ row.original.author }}</td>
-            <td class="wrapped limited-width">{{ formatAssignees(row.original) }}</td>
+            <td class="wrapped limited-width">
+              {{ formatAssignees(row.original) }}
+            </td>
             <td>{{ row.original.approver ?? "" }}</td>
             <td
               class="num-col"
@@ -703,8 +782,12 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
     <div class="table-info" role="status" aria-live="polite">
       {{ paginationInfoText }}
       <span v-if="selectedPrNumbers.length > 0" class="select-info">
-        {{ selectedPrNumbers.length }} {{ selectedPrNumbers.length === 1 ? "row" : "rows" }}
-        selected<template v-if="selectedBaseBranch"> ({{ selectedBaseBranch }})</template>
+        {{ selectedPrNumbers.length }}
+        {{ selectedPrNumbers.length === 1 ? "row" : "rows" }} selected<template
+          v-if="selectedBaseBranch"
+        >
+          ({{ selectedBaseBranch }})</template
+        >
       </span>
     </div>
 
@@ -734,7 +817,7 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
           v-else
           type="button"
           class="paging-button"
-          :class="{ current: item === currentPage }"
+          :class="{current: item === currentPage}"
           :aria-current="item === currentPage ? 'page' : undefined"
           :aria-label="`Page ${item + 1}`"
           @click="table.setPageIndex(item)"
@@ -766,351 +849,355 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
 </template>
 
 <style scoped>
-  @keyframes barber-pole {
-    /* This animation is used to make the status indicator next to
+@keyframes barber-pole {
+  /* This animation is used to make the status indicator next to
        pending pulls look like a barber poll. We do that with a
        diagonal linear gradient. CSS does not allow us to animate a
        gradient, so instead we make the indicator a little taller
        than shown, and then animate the whole thing upward. */
-    from {
-      transform: translate(0, 0);
-    }
-    to {
-      /* The magic number 11.314 is sqrt(8^2 + 8^2), based on how
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    /* The magic number 11.314 is sqrt(8^2 + 8^2), based on how
          far vertically it takes to repeat a 45 degree gradient
          that is 8 pixels long before it repeats. */
-      transform: translate(0, -11.314px);
-    }
+    transform: translate(0, -11.314px);
   }
+}
 
-  .table-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.5rem;
-  }
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
 
-  .table-controls input,
-  .table-controls select {
-    border: 1px solid var(--color-input-border);
-    border-radius: 3px;
-    padding: 4px 6px;
-    background-color: var(--color-input-bg);
-  }
+.table-controls input,
+.table-controls select {
+  border: 1px solid var(--color-input-border);
+  border-radius: 3px;
+  padding: 4px 6px;
+  background-color: var(--color-input-bg);
+}
 
-  .table-controls input:active,
-  .table-controls select:active,
-  .table-controls input:focus-visible,
-  .table-controls select:focus-visible {
-    border-color: var(--color-input-border-focus);
-    border-width: 3px;
-    margin: -2px;
-  }
+.table-controls input:active,
+.table-controls select:active,
+.table-controls input:focus-visible,
+.table-controls select:focus-visible {
+  border-color: var(--color-input-border-focus);
+  border-width: 3px;
+  margin: -2px;
+}
 
-  .group-row {
-    background-color: var(--color-row-group-header);
-    font-weight: 600;
-    cursor: pointer;
-  }
+.group-row {
+  background-color: var(--color-row-group-header);
+  font-weight: 600;
+  cursor: pointer;
+}
 
-  .group-toggle {
-    display: inline-block;
-    width: 1.1em;
-    font-size: 0.8em;
-  }
+.group-toggle {
+  display: inline-block;
+  width: 1.1em;
+  font-size: 0.8em;
+}
 
-  .table-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
-  .table-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 0.5rem;
-    margin-top: 0.5rem;
-  }
+.table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 0.5rem;
+  margin-top: 0.5rem;
+}
 
-  .select-info {
-    margin-left: 10px;
-  }
+.select-info {
+  margin-left: 10px;
+}
 
-  .pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
-  }
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
 
-  .paging-button {
-    box-sizing: border-box;
-    display: inline-block;
-    min-width: 1.5em;
-    padding: 0.45em 0.9em;
-    text-align: center;
-    cursor: pointer;
-    color: inherit;
-    border: 1px solid transparent;
-    border-radius: 2px;
-    background: transparent;
-  }
+.paging-button {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0.45em 0.9em;
+  text-align: center;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+}
 
-  .paging-button.current,
-  .paging-button.current:hover {
-    color: var(--color-paging-current-fg);
-    border: 1px solid var(--color-paging-current-bg2);
-    background: linear-gradient(
-      to bottom,
-      var(--color-paging-current-bg1) 0%,
-      var(--color-paging-current-bg2) 100%
-    );
-  }
+.paging-button.current,
+.paging-button.current:hover {
+  color: var(--color-paging-current-fg);
+  border: 1px solid var(--color-paging-current-bg2);
+  background: linear-gradient(
+    to bottom,
+    var(--color-paging-current-bg1) 0%,
+    var(--color-paging-current-bg2) 100%
+  );
+}
 
-  .paging-button:disabled {
-    cursor: default;
-    color: var(--color-paging-disabled-fg);
-    border: 1px solid transparent;
-    background: transparent;
-  }
+.paging-button:disabled {
+  cursor: default;
+  color: var(--color-paging-disabled-fg);
+  border: 1px solid transparent;
+  background: transparent;
+}
 
-  .paging-button:not(:disabled):not(.current):hover {
-    color: white;
-    border: 1px solid var(--color-paging-hover-bg2);
-    background: linear-gradient(to bottom, var(--color-paging-hover-bg1) 0%, var(--color-paging-hover-bg2) 100%);
-  }
+.paging-button:not(:disabled):not(.current):hover {
+  color: white;
+  border: 1px solid var(--color-paging-hover-bg2);
+  background: linear-gradient(
+    to bottom,
+    var(--color-paging-hover-bg1) 0%,
+    var(--color-paging-hover-bg2) 100%
+  );
+}
 
-  .paging-ellipsis {
-    padding: 0 0.5em;
-  }
+.paging-ellipsis {
+  padding: 0 0.5em;
+}
 
-  .queue-table thead th {
-    user-select: none;
-  }
+.queue-table thead th {
+  user-select: none;
+}
 
-  .queue-table thead th.sortable {
-    cursor: pointer;
-  }
+.queue-table thead th.sortable {
+  cursor: pointer;
+}
 
-  .sort-indicator {
-    font-size: 0.75em;
-    color: var(--color-sort-indicator);
-  }
+.sort-indicator {
+  font-size: 0.75em;
+  color: var(--color-sort-indicator);
+}
 
-  .queue-table tbody tr:nth-of-type(odd).selected > td {
-    background-color: var(--color-row-selected-odd);
-  }
+.queue-table tbody tr:nth-of-type(odd).selected > td {
+  background-color: var(--color-row-selected-odd);
+}
 
-  .queue-table tbody tr:nth-of-type(even).selected > td {
-    background-color: var(--color-row-selected-even);
-  }
+.queue-table tbody tr:nth-of-type(even).selected > td {
+  background-color: var(--color-row-selected-even);
+}
 
-  .queue-table tbody tr:nth-of-type(odd).rollup-hover:not(.selected) > td {
-    background-color: var(--color-row-active-odd);
-  }
-  .queue-table tbody tr:nth-of-type(even).rollup-hover:not(.selected) > td {
-    background-color: var(--color-row-active-even);
-  }
+.queue-table tbody tr:nth-of-type(odd).rollup-hover:not(.selected) > td {
+  background-color: var(--color-row-active-odd);
+}
+.queue-table tbody tr:nth-of-type(even).rollup-hover:not(.selected) > td {
+  background-color: var(--color-row-active-even);
+}
 
-  .queue-table tbody tr.rollup-row {
-    cursor: pointer;
-  }
+.queue-table tbody tr.rollup-row {
+  cursor: pointer;
+}
 
-  .empty-row {
-    text-align: center;
-    padding: 0.75rem;
-  }
+.empty-row {
+  text-align: center;
+  padding: 0.75rem;
+}
 
-  .queue-table tbody tr.treeclosed {
-    color: var(--color-treeclosed-muted-fg);
-  }
+.queue-table tbody tr.treeclosed {
+  color: var(--color-treeclosed-muted-fg);
+}
 
-  .queue-table tbody tr.treeclosed > td:not(.status) {
-    opacity: 0.75;
-  }
+.queue-table tbody tr.treeclosed > td:not(.status) {
+  opacity: 0.75;
+}
 
-  .queue-table tbody tr.treeclosed.selected > td:not(.status),
-  .queue-table tbody tr.treeclosed.rollup-hover > td:not(.status) {
-    opacity: 0.9;
-  }
+.queue-table tbody tr.treeclosed.selected > td:not(.status),
+.queue-table tbody tr.treeclosed.rollup-hover > td:not(.status) {
+  opacity: 0.9;
+}
 
-  th.select-checkbox,
-  td.select-checkbox {
-    width: 2.5rem;
-    text-align: center;
-  }
+th.select-checkbox,
+td.select-checkbox {
+  width: 2.5rem;
+  text-align: center;
+}
 
-  th.status-col {
-    padding-left: 16px;
-  }
+th.status-col {
+  padding-left: 16px;
+}
 
-  td.status {
-    position: relative;
-    overflow: hidden;
-    padding-left: 10px;
-    white-space: nowrap;
-  }
+td.status {
+  position: relative;
+  overflow: hidden;
+  padding-left: 10px;
+  white-space: nowrap;
+}
 
-  td.status > * {
-    inline-size: min-content;
-  }
+td.status > * {
+  inline-size: min-content;
+}
 
-  td.status::before {
-    content: " ";
-    position: absolute;
-    display: block;
-    left: 0;
-    width: 6px;
-    top: 0;
-    bottom: 0;
-  }
+td.status::before {
+  content: " ";
+  position: absolute;
+  display: block;
+  left: 0;
+  width: 6px;
+  top: 0;
+  bottom: 0;
+}
 
-  td.status[data-status="pending"]::before {
-    /* Give the pending state a little bit of animation to make it
+td.status[data-status="pending"]::before {
+  /* Give the pending state a little bit of animation to make it
        clear that these items are the ones that are being tested
        right now. */
-    bottom: -20px;
-    background-color: var(--color-pending1);
-    background-image: repeating-linear-gradient(
-      135deg,
-      var(--color-pending1) 0,
-      var(--color-pending1) 4px,
-      var(--color-pending2) 4px,
-      var(--color-pending2) 8px,
-      var(--color-pending1) 0
-    );
-    animation: barber-pole 1s linear infinite;
-  }
+  bottom: -20px;
+  background-color: var(--color-pending1);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-pending1) 0,
+    var(--color-pending1) 4px,
+    var(--color-pending2) 4px,
+    var(--color-pending2) 8px,
+    var(--color-pending1) 0
+  );
+  animation: barber-pole 1s linear infinite;
+}
 
-  td.status[data-status="approved"]::before {
-    background-color: var(--color-approved);
-  }
+td.status[data-status="approved"]::before {
+  background-color: var(--color-approved);
+}
 
-  tr.treeclosed td.status[data-status="approved"]::before,
-  tr.treeclosed td.status[data-status="ready for merge"]::before {
-    background-color: var(--color-treeclosed-bar);
-  }
+tr.treeclosed td.status[data-status="approved"]::before,
+tr.treeclosed td.status[data-status="ready for merge"]::before {
+  background-color: var(--color-treeclosed-bar);
+}
 
-  /* Progress bar background for pending builds */
-  .progress-bar-bg {
-    position: absolute;
-    left: 6px; /* Start after the status indicator bar */
-    top: 0;
-    bottom: 0;
-    width: 0;
-    max-width: calc(100% - 6px);
-    background-color: var(--color-pending0);
-    z-index: 0;
-    pointer-events: none;
-    box-sizing: border-box;
-  }
+/* Progress bar background for pending builds */
+.progress-bar-bg {
+  position: absolute;
+  left: 6px; /* Start after the status indicator bar */
+  top: 0;
+  bottom: 0;
+  width: 0;
+  max-width: calc(100% - 6px);
+  background-color: var(--color-pending0);
+  z-index: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+}
 
-  /* Fixed vertical line at the right edge to show where progress ends */
-  td.status.has-progress::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background-color: var(--color-pending3);
-    z-index: 0;
-    pointer-events: none;
-  }
+/* Fixed vertical line at the right edge to show where progress ends */
+td.status.has-progress::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--color-pending3);
+  z-index: 0;
+  pointer-events: none;
+}
 
-  td.status > *:not(.progress-bar-bg) {
-    position: relative;
-    z-index: 1;
-  }
+td.status > *:not(.progress-bar-bg) {
+  position: relative;
+  z-index: 1;
+}
 
-  .marker {
-    white-space: nowrap;
-  }
+.marker {
+  white-space: nowrap;
+}
 
-  .marker::before {
-    content: "";
-    display: inline-block;
-    font-size: 18px;
-    width: 0.4em;
-    height: 0.4em;
-    border-radius: 50% 50%;
-    margin-right: 0.3em;
-    border: 1px solid transparent;
-  }
+.marker::before {
+  content: "";
+  display: inline-block;
+  font-size: 18px;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50% 50%;
+  margin-right: 0.3em;
+  border: 1px solid transparent;
+}
 
-  .positive {
-    color: var(--color-positive-text);
-  }
-  .positive::before {
-    background: var(--color-positive-dot);
-    border-color: var(--color-positivea-text);
-  }
+.positive {
+  color: var(--color-positive-text);
+}
+.positive::before {
+  background: var(--color-positive-dot);
+  border-color: var(--color-positivea-text);
+}
 
-  .negative {
-    color: var(--color-negative-text);
-  }
-  .negative::before {
-    background: var(--color-negative-dot);
-    border-color: var(--color-negative-text);
-  }
+.negative {
+  color: var(--color-negative-text);
+}
+.negative::before {
+  background: var(--color-negative-dot);
+  border-color: var(--color-negative-text);
+}
 
-  .neutral {
-    color: var(--color-neutral-text);
-  }
-  .neutral::before {
-    background: var(--color-neutral-dot);
-    border-color: var(--color-neutral-text);
-  }
+.neutral {
+  color: var(--color-neutral-text);
+}
+.neutral::before {
+  background: var(--color-neutral-dot);
+  border-color: var(--color-neutral-text);
+}
 
-  .special1 {
-    color: var(--color-special-text);
-  }
-  .special1::before {
-    background: var(--color-special-dot);
-    border-color: var(--color-special-text);
-  }
+.special1 {
+  color: var(--color-special-text);
+}
+.special1::before {
+  background: var(--color-special-dot);
+  border-color: var(--color-special-text);
+}
 
-  @media screen and (min-width: 800px) {
-    .wrapped {
-      text-wrap: wrap;
-      word-break: break-word;
-    }
+@media screen and (min-width: 800px) {
+  .wrapped {
+    text-wrap: wrap;
+    word-break: break-word;
   }
+}
 
-  .title {
-    min-width: 300px;
-    width: 40%;
-  }
+.title {
+  min-width: 300px;
+  width: 40%;
+}
 
-  .base-branch-badge {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 1px 6px;
-    border: 1px solid var(--color-header-border);
-    border-radius: 3px;
-    background-color: var(--color-code-bg);
-    color: var(--color-code-fg);
-    font-size: 0.8em;
-    font-family: monospace;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
+.base-branch-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-header-border);
+  border-radius: 3px;
+  background-color: var(--color-code-bg);
+  color: var(--color-code-fg);
+  font-size: 0.8em;
+  font-family: monospace;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 
-  .limited-width {
-    max-width: 250px;
-  }
+.limited-width {
+  max-width: 250px;
+}
 
-  .rollup-mode {
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-  }
+.rollup-mode {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
 
-  .rustc-perf {
-    display: flex;
-    margin-left: 5px;
-  }
+.rustc-perf {
+  display: flex;
+  margin-left: 5px;
+}
 </style>
