@@ -360,6 +360,9 @@ const IGNORE_BLOCK_START: &str = "<!-- homu-ignore:start -->";
 /// HTML comment that marks the end of a bors ignore block.
 const IGNORE_BLOCK_END: &str = "<!-- homu-ignore:end -->";
 
+pub const KEEP_BLOCK_START: &str = "<!-- homu-keep:start (";
+pub const KEEP_BLOCK_END: &str = ") homu-keep:end -->";
+
 /// Returns a string with the given content that will be ignored by bors on GitHub.
 pub fn make_text_ignored_by_bors(text: &str) -> String {
     format!("{IGNORE_BLOCK_START}\n{text}\n{IGNORE_BLOCK_END}")
@@ -367,6 +370,7 @@ pub fn make_text_ignored_by_bors(text: &str) -> String {
 
 /// Remove homu-ignore blocks from the merge message
 pub fn normalize_merge_message(message: &str) -> String {
+    // Remove homu-ignores
     static IGNORE_REGEX: LazyLock<Regex> = LazyLock::new(|| {
         RegexBuilder::new(r"<!--\s*homu-ignore:start\s*-->.*?<!--\s*homu-ignore:end\s*-->")
             .multi_line(true)
@@ -375,7 +379,12 @@ pub fn normalize_merge_message(message: &str) -> String {
             .build()
             .unwrap()
     });
-    IGNORE_REGEX.replace_all(message, "").to_string()
+    let mut message = IGNORE_REGEX.replace_all(message, "").to_string();
+
+    // Remove homu-keeps
+    message
+        .replace(KEEP_BLOCK_START, "")
+        .replace(KEEP_BLOCK_END, "")
 }
 
 pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: MergeType) -> String {
