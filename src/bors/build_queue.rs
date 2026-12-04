@@ -20,7 +20,8 @@ use crate::bors::labels::handle_label_trigger;
 use crate::bors::merge_queue::MergeQueueSender;
 use crate::bors::unroll_queue::UnrollQueueSender;
 use crate::bors::{
-    BuildKind, FailedWorkflowRun, RepositoryState, elapsed_time_since, hide_tagged_comments,
+    BuildKind, FailedWorkflowRun, RepositoryState, WorkflowRun, elapsed_time_since,
+    hide_tagged_comments,
 };
 use crate::database::{
     BuildModel, BuildStatus, PullRequestModel, UpdateBuildParams, WorkflowStatus,
@@ -418,30 +419,11 @@ async fn maybe_complete_build(
     } else {
         tracing::info!("Build failed for PR {pr_num}");
 
-        // Download failed jobs
-        let mut failed_workflow_runs: Vec<FailedWorkflowRun> = vec![];
-        for workflow_run in workflow_runs {
-            let failed_jobs = match get_failed_jobs(repo, workflow_run.id).await {
-                Ok(jobs) => jobs,
-                Err(error) => {
-                    tracing::error!(
-                        "Cannot download jobs for workflow run {}: {error:?}",
-                        workflow_run.id
-                    );
-                    vec![]
-                }
-            };
-            failed_workflow_runs.push(FailedWorkflowRun {
-                workflow_run,
-                failed_jobs,
-            })
-        }
-
         let error_context = completion_trigger.and_then(|t| t.error_context);
         Some(build_failed_comment(
             repo.repository(),
             CommitSha(build.commit_sha.clone()),
-            failed_workflow_runs,
+            failed_workflow_runs(repo, workflow_runs).await,
             error_context,
         ))
     };
@@ -460,4 +442,29 @@ async fn maybe_complete_build(
     }
 
     Ok(true)
+}
+
+pub async fn failed_workflow_runs(
+    repo: &RepositoryState,
+    workflow_runs: Vec<WorkflowRun>,
+) -> Vec<FailedWorkflowRun> {
+    // Download failed jobs
+    let mut failed_workflow_runs: Vec<FailedWorkflowRun> = vec![];
+    for workflow_run in workflow_runs {
+        let failed_jobs = match get_failed_jobs(repo, workflow_run.id).await {
+            Ok(jobs) => jobs,
+            Err(error) => {
+                tracing::error!(
+                    "Cannot download jobs for workflow run {}: {error:?}",
+                    workflow_run.id
+                );
+                vec![]
+            }
+        };
+        failed_workflow_runs.push(FailedWorkflowRun {
+            workflow_run,
+            failed_jobs,
+        })
+    }
+    failed_workflow_runs
 }

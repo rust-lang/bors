@@ -452,7 +452,7 @@ async fn start_unrolled_build(
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use crate::database::UnrollState;
     use crate::github::{PullRequestNumber, make_rollup, rollup_state};
     use crate::tests::{
@@ -759,7 +759,7 @@ mod tests {
     }
 
     /// Creates and approves a rollup.
-    async fn prepare_rollup(
+    pub async fn prepare_rollup(
         ctx: &mut BorsTester,
         prs: &[&PullRequest],
     ) -> anyhow::Result<PullRequestNumber> {
