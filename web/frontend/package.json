@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:mock": "vite --mode mock",
+    "dev:live": "vite --mode live",
     "build": "vue-tsc --noEmit && vite build",
     "watch": "vite build --watch",
     "check": "vue-tsc --noEmit"
