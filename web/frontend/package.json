@@ -5,7 +5,8 @@
   "scripts": {
     "build": "vue-tsc --noEmit && vite build",
     "watch": "vite build --watch",
-    "check": "vue-tsc --noEmit"
+    "check": "vue-tsc --noEmit && prettier --check src",
+    "fmt": "prettier --write src"
   },
   "dependencies": {
     "@tanstack/vue-table": "^9.3.1",
@@ -14,6 +15,7 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/tsconfig": "^0.9.1",
+    "prettier": "^3.10.2",
     "typescript": "~5.9.3",
     "vite": "^8.3.8",
     "vue-tsc": "^3.3.14"
