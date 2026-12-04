@@ -988,19 +988,12 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
   color: var(--color-sort-indicator);
 }
 
-.queue-table tbody tr:nth-of-type(odd).selected > td {
-  background-color: var(--color-row-selected-odd);
+.queue-table tbody tr.selected > td {
+  background-color: var(--color-row-selected);
 }
 
-.queue-table tbody tr:nth-of-type(even).selected > td {
-  background-color: var(--color-row-selected-even);
-}
-
-.queue-table tbody tr:nth-of-type(odd).rollup-hover:not(.selected) > td {
-  background-color: var(--color-row-active-odd);
-}
-.queue-table tbody tr:nth-of-type(even).rollup-hover:not(.selected) > td {
-  background-color: var(--color-row-active-even);
+.queue-table tbody tr.rollup-hover:not(.selected) > td {
+  background-color: var(--color-row-active);
 }
 
 .queue-table tbody tr.rollup-row {
