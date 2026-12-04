@@ -69,6 +69,9 @@ jobs:
       - name: Install dependencies
         working-directory: web/frontend
         run: npm ci
+      - name: Check frontend
+        working-directory: web/frontend
+        run: npm run check
       - name: Build frontend
         working-directory: web/frontend
         run: npm run build
