@@ -6,7 +6,7 @@ use crate::github::{GithubRepoName, PullRequestNumber, rollup};
 use crate::server::cached::Cached;
 use crate::templates::{
     EC2Template, HelpTemplate, HtmlTemplate, NotFoundTemplate, PendingBuild, PendingWorkflow,
-    PullRequestStats, QueueData, QueueTemplate, RepositoryView, TreeClosedInfo,
+    PullRequestStats, QueueData, QueueTemplate, RUSTC_PERF_NOTE, RepositoryView, TreeClosedInfo,
     build_pending_build_views, build_pr_views,
 };
 use crate::utils::sort_queue::sort_queue_prs;
@@ -542,6 +542,7 @@ pub async fn queue_handler(
         selected_rollup_prs: params.pull_requests.map(|prs| prs.0).unwrap_or_default(),
         prs: build_pr_views(prs, &rollups),
         pending_builds: build_pending_build_views(pending_builds),
+        rustc_perf_note: RUSTC_PERF_NOTE,
     };
 
     Ok(HtmlTemplate(QueueTemplate {

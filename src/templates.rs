@@ -124,6 +124,7 @@ pub struct QueueData {
     // Pending auto build(s)
     pub pending_builds: Vec<PendingBuildView>,
     pub prs: Vec<PullRequestView>,
+    pub rustc_perf_note: &'static str,
 }
 
 pub struct PendingWorkflow {

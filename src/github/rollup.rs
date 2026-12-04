@@ -1,8 +1,8 @@
 use super::{CommitSha, GithubRepoName, PullRequest, PullRequestNumber};
 use crate::PgDbClient;
 use crate::bors::{
-    BuildKind, COMMIT_BLOCK_END, COMMIT_BLOCK_START, IGNORE_BLOCK_START, IGNORE_BLOCK_END, RollupMode, make_text_ignored_by_bors,
-    normalize_merge_message,
+    BuildKind, COMMIT_BLOCK_END, COMMIT_BLOCK_START, IGNORE_BLOCK_END, IGNORE_BLOCK_START,
+    RollupMode, make_text_ignored_by_bors, normalize_merge_message,
 };
 use crate::database::{BuildModel, PullRequestModel, QueueStatus, RegisterRollupMemberParams};
 use crate::github::api::client::GithubRepositoryClient;

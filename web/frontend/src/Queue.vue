@@ -139,6 +139,7 @@ onUnmounted(() => {
     :average-build-duration-ms="data.average_build_duration_ms"
     :now-ms="nowMs"
     :hovered-build-pr="hoveredBuildPr"
+    :rustc-perf-note="data.rustc_perf_note"
     @selected-change="selectedPrNumbers = $event"
   />
 
