@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import {ref, watch} from "vue";
 
 const props = defineProps<{
   open: boolean;
@@ -61,16 +61,20 @@ function handleContinue() {
       <p v-if="selectedPrNumbers.length === 0">No PRs selected for rollup.</p>
       <template v-else>
         <p>
-          You've selected <strong>{{ selectedPrNumbers.length }} PR(s)</strong> to be included in
-          this rollup.
+          You've selected
+          <strong>{{ selectedPrNumbers.length }} PR(s)</strong> to be included
+          in this rollup.
         </p>
         <p>
-          A rollup is useful for shortening the queue, but jumping the queue is unfair to older PRs
-          who have waited too long.
+          A rollup is useful for shortening the queue, but jumping the queue is
+          unfair to older PRs who have waited too long.
         </p>
         <p>
           When creating a real rollup, see the
-          <a href="https://forge.rust-lang.org/release/rollups.html" target="_blank">
+          <a
+            href="https://forge.rust-lang.org/release/rollups.html"
+            target="_blank"
+          >
             instructions
           </a>
           for reference.
@@ -82,20 +86,20 @@ function handleContinue() {
 </template>
 
 <style scoped>
-  .rollup-modal {
-    margin: 15% auto;
-    padding: 0;
-    border: 1px solid var(--color-rollup-modal-border);
-    max-width: 500px;
-    width: calc(100% - 2rem);
-    background-color: var(--color-rollup-modal);
-  }
+.rollup-modal {
+  margin: 15% auto;
+  padding: 0;
+  border: 1px solid var(--color-rollup-modal-border);
+  max-width: 500px;
+  width: calc(100% - 2rem);
+  background-color: var(--color-rollup-modal);
+}
 
-  .rollup-modal::backdrop {
-    background-color: var(--color-rollup-modal-fade);
-  }
+.rollup-modal::backdrop {
+  background-color: var(--color-rollup-modal-fade);
+}
 
-  .rollup-modal-content {
-    padding: 1rem;
-  }
+.rollup-modal-content {
+  padding: 1rem;
+}
 </style>

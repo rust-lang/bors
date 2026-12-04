@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { formatDurationMs, formatRemainingMs, formatTimestamp } from "../time";
+import {ref} from "vue";
+import {formatDurationMs, formatRemainingMs, formatTimestamp} from "../time";
 
 const BUILDS_TABLE_SHOWN_KEY = "prefs.builds-table.shown";
 const MAX_JOBS_COLUMN = 5;
@@ -30,9 +30,11 @@ const isShown = ref(loadShownPreference());
 function toggleShown() {
   isShown.value = !isShown.value;
   try {
-    window.localStorage.setItem(BUILDS_TABLE_SHOWN_KEY, JSON.stringify(isShown.value));
-  } catch {
-  }
+    window.localStorage.setItem(
+      BUILDS_TABLE_SHOWN_KEY,
+      JSON.stringify(isShown.value),
+    );
+  } catch {}
 }
 
 function formatJobsSummary(workflow: PendingWorkflow): string {
@@ -42,12 +44,14 @@ function formatJobsSummary(workflow: PendingWorkflow): string {
   }
 
   const shown = workflow.remaining_jobs.slice(0, MAX_JOBS_COLUMN).join(", ");
-  const suffix = workflow.remaining_jobs.length > MAX_JOBS_COLUMN ? ", ..." : "";
+  const suffix =
+    workflow.remaining_jobs.length > MAX_JOBS_COLUMN ? ", ..." : "";
   return `${base} (${shown}${suffix})`;
 }
 
 function formatJobsTitle(workflow: PendingWorkflow): string {
-  const header = "Number of completed/started jobs. Note that this can be inaccurate!";
+  const header =
+    "Number of completed/started jobs. Note that this can be inaccurate!";
   if (workflow.remaining_jobs.length === 0) {
     return header;
   }
@@ -65,7 +69,11 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
 <template>
   <template v-if="builds.length > 0">
     <div class="toggle">
-      <button type="button" title="Toggle pending builds table" @click="toggleShown">
+      <button
+        type="button"
+        title="Toggle pending builds table"
+        @click="toggleShown"
+      >
         Pending builds
       </button>
     </div>
@@ -89,7 +97,9 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
             @mouseenter="emit('hoverPr', build.pr_number)"
           >
             <td class="num-col">
-              <a :href="`${repoUrl}/pull/${build.pr_number}`">{{ build.pr_number }}</a>
+              <a :href="`${repoUrl}/pull/${build.pr_number}`">{{
+                build.pr_number
+              }}</a>
             </td>
             <td class="num-col">
               <a v-if="build.workflow" :href="build.workflow.url">
@@ -97,13 +107,21 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
               </a>
             </td>
             <td class="num-col">{{ formatTimestamp(build.created_at_ms) }}</td>
-            <td class="num-col">{{ formatDurationMs(nowMs - build.created_at_ms) }}</td>
             <td class="num-col">
-              {{ formatRemainingMs(averageBuildDurationMs - (nowMs - build.created_at_ms)) }}
+              {{ formatDurationMs(nowMs - build.created_at_ms) }}
+            </td>
+            <td class="num-col">
+              {{
+                formatRemainingMs(
+                  averageBuildDurationMs - (nowMs - build.created_at_ms),
+                )
+              }}
             </td>
             <td
               class="job-list"
-              :title="build.workflow ? formatJobsTitle(build.workflow) : undefined"
+              :title="
+                build.workflow ? formatJobsTitle(build.workflow) : undefined
+              "
             >
               <template v-if="build.workflow">
                 {{ formatJobsSummary(build.workflow) }}
@@ -117,28 +135,28 @@ function formatJobsTitle(workflow: PendingWorkflow): string {
 </template>
 
 <style scoped>
-  .toggle {
-    margin-bottom: 0.75rem;
-  }
+.toggle {
+  margin-bottom: 0.75rem;
+}
 
-  .table-builds-wrapper {
-    margin-bottom: 0.75rem;
-  }
+.table-builds-wrapper {
+  margin-bottom: 0.75rem;
+}
 
-  .table-builds tbody tr:nth-of-type(even):hover {
-    background-color: var(--color-row-active-even);
-  }
+.table-builds tbody tr:nth-of-type(even):hover {
+  background-color: var(--color-row-active-even);
+}
 
-  .table-builds tbody tr:nth-of-type(odd):hover {
-    background-color: var(--color-row-active-odd);
-  }
+.table-builds tbody tr:nth-of-type(odd):hover {
+  background-color: var(--color-row-active-odd);
+}
 
-  .jobs-col {
-    width: 100%;
-  }
+.jobs-col {
+  width: 100%;
+}
 
-  .job-list {
-    overflow-x: hidden;
-    text-overflow: ellipsis;
-  }
+.job-list {
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+}
 </style>

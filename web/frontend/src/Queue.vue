@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import {computed, onMounted, onUnmounted, ref} from "vue";
 import PendingBuildsTable from "./components/PendingBuildsTable.vue";
 import QueueTable from "./components/QueueTable.vue";
 import RollupModal from "./components/RollupModal.vue";
-import { formatDurationMs } from "./time";
+import {formatDurationMs} from "./time";
 
 const props = defineProps<{
   data: Data;
@@ -57,11 +57,13 @@ onUnmounted(() => {
 <template>
   <nav>
     <h1 class="queue-title">
-      Bors queue - <a :href="data.repo_url" target="_blank">{{ data.repo_name }}</a>
+      Bors queue -
+      <a :href="data.repo_url" target="_blank">{{ data.repo_name }}</a>
     </h1>
     <div>
       <template v-if="data.ec2_configured">
-        <a :href="`/ec2/${data.repo_owner}/${data.repo_name}`">EC2 instances</a> |
+        <a :href="`/ec2/${data.repo_owner}/${data.repo_name}`">EC2 instances</a>
+        |
       </template>
       <a href="/help">Help</a>
     </div>
@@ -82,23 +84,35 @@ onUnmounted(() => {
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" fill="currentColor" />
+      <rect
+        width="18"
+        height="11"
+        x="3"
+        y="11"
+        rx="2"
+        ry="2"
+        fill="currentColor"
+      />
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
     <div class="tree-closed-text">
       <strong>
         <a :href="data.tree_closed.comment_source">Tree closed</a>
       </strong>
-      for PRs below priority <strong>{{ data.tree_closed.priority }}</strong
-      ><template v-if="data.tree_closed.reason"> ({{ data.tree_closed.reason }})</template>.
+      for PRs below priority
+      <strong>{{ data.tree_closed.priority }}</strong><template
+        v-if="data.tree_closed.reason"
+      >
+        ({{ data.tree_closed.reason }})</template
+      >.
     </div>
   </div>
 
   <div class="queue-summary">
     <button type="button" @click="openRollupModal">Create rollup</button>
     <p class="queue-stats">
-      {{ data.stats.total_count }} total, {{ data.stats.in_queue_count }} in queue,
-      {{ data.stats.failed_count }} failed
+      {{ data.stats.total_count }} total, {{ data.stats.in_queue_count }} in
+      queue, {{ data.stats.failed_count }} failed
     </p>
     <template v-if="expectedFlushText !== null">
       <div class="separator">|</div>
@@ -139,60 +153,60 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-  nav {
-    margin-bottom: 10px;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
+nav {
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  .queue-title {
-    margin-bottom: 0;
-  }
+.queue-title {
+  margin-bottom: 0;
+}
 
-  .tree-closed-banner {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    padding: 0.6rem 0.85rem;
-    background-color: var(--color-treeclosed-bg);
-    color: var(--color-treeclosed-fg);
-    border: 1px solid var(--color-treeclosed-border);
-    border-left: 4px solid var(--color-treeclosed-border);
-    border-radius: var(--radius-sm);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  }
+.tree-closed-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.85rem;
+  background-color: var(--color-treeclosed-bg);
+  color: var(--color-treeclosed-fg);
+  border: 1px solid var(--color-treeclosed-border);
+  border-left: 4px solid var(--color-treeclosed-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
-  .tree-closed-icon {
-    flex-shrink: 0;
-  }
+.tree-closed-icon {
+  flex-shrink: 0;
+}
 
-  .tree-closed-banner a {
-    color: inherit;
-    text-decoration: underline;
-  }
+.tree-closed-banner a {
+  color: inherit;
+  text-decoration: underline;
+}
 
-  .queue-summary {
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-  }
+.queue-summary {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
 
-  .queue-stats {
-    margin-left: 10px;
-    margin-bottom: 0;
-  }
+.queue-stats {
+  margin-left: 10px;
+  margin-bottom: 0;
+}
 
-  .separator {
-    margin: 0 5px;
-  }
+.separator {
+  margin: 0 5px;
+}
 
-  .queue-flush {
-    margin-bottom: 0;
-  }
+.queue-flush {
+  margin-bottom: 0;
+}
 </style>
