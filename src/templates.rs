@@ -13,6 +13,8 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 use std::time::Duration;
 
+pub const RUSTC_PERF_NOTE: &str = "rustc-perf";
+
 /// Build status to display on the queue page.
 fn status_text(pr: &PullRequestModel) -> &'static str {
     match pr.queue_status() {

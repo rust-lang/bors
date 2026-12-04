@@ -1,7 +1,7 @@
 use super::{CommitSha, GithubRepoName, PullRequest, PullRequestNumber};
 use crate::PgDbClient;
 use crate::bors::{
-    BuildKind, COMMIT_BLOCK_END, COMMIT_BLOCK_START, RollupMode, make_text_ignored_by_bors,
+    BuildKind, COMMIT_BLOCK_END, COMMIT_BLOCK_START, IGNORE_BLOCK_START, IGNORE_BLOCK_END, RollupMode, make_text_ignored_by_bors,
     normalize_merge_message,
 };
 use crate::database::{BuildModel, PullRequestModel, QueueStatus, RegisterRollupMemberParams};
@@ -10,6 +10,7 @@ use crate::github::api::operations::{ForcePush, MergeError};
 use crate::github::oauth::{OAuthClient, UserGitHubClient};
 use crate::permissions::PermissionType;
 use crate::server::ServerStateRef;
+use crate::templates::RUSTC_PERF_NOTE;
 use crate::utils::sort_queue::sort_queue_prs;
 use anyhow::Context;
 use axum::extract::{Query, State};
@@ -373,7 +374,7 @@ async fn create_rollup(
                 Some(mode) => Some(mode.to_string()),
             },
             pr.note().map(|s| {
-                if s == "rust-timer" {
+                if s == RUSTC_PERF_NOTE {
                     "perf-sensitive".to_string()
                 } else {
                     s.to_string()
@@ -385,12 +386,12 @@ async fn create_rollup(
         .join(", ");
 
         format!(
-            " - {}#{} {COMMIT_BLOCK_START}({}) {COMMIT_BLOCK_END}{}\n",
+            " - {}#{} {COMMIT_BLOCK_START}({}){COMMIT_BLOCK_END} {}\n",
             gh_client.repository(),
             pr.number.0,
             pr.title,
             if !meta_info.is_empty() {
-                format!("({meta_info})")
+                format!("{IGNORE_BLOCK_START}({meta_info}){IGNORE_BLOCK_END}")
             } else {
                 String::new()
             }
@@ -737,13 +738,13 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
-         - rust-lang/borstest#5 <!-- homu-commit:start <(Title of PR 5) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
+         - rust-lang/borstest#5 <!-- bors-commit:start (Title of PR 5) bors-commit:end --> 
 
         Failed merges:
 
-         - rust-lang/borstest#4 <!-- homu-commit:start <(Title of PR 4) > homu-commit:end -->
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -781,8 +782,8 @@ pub mod tests {
         insta::assert_snapshot!(gh.get_repo(()).lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         > [!WARNING]
         > This rollup conflicts with pending auto build #1 and may need to be recreated if the pending build succeeds.
@@ -893,12 +894,12 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#4 <!-- homu-commit:start <(Title of PR 4) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
 
         Failed merges:
 
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -941,8 +942,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -982,8 +983,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1020,9 +1021,9 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(5).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->(iffy)
-         - rust-lang/borstest#4 <!-- homu-commit:start <(Title of PR 4) > homu-commit:end -->(iffy, a very strange pr)
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->(perf-sensitive)
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> <!-- homu-ignore:start -->(iffy)<!-- homu-ignore:end -->
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> <!-- homu-ignore:start -->(iffy, a very strange pr)<!-- homu-ignore:end -->
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> <!-- homu-ignore:start -->(rust-timer)<!-- homu-ignore:end -->
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1064,8 +1065,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1102,10 +1103,10 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(6).description, @"
         Successful merges:
 
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
-         - rust-lang/borstest#4 <!-- homu-commit:start <(Title of PR 4) > homu-commit:end -->
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#5 <!-- homu-commit:start <(Title of PR 5) > homu-commit:end -->
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
+         - rust-lang/borstest#4 <!-- bors-commit:start (Title of PR 4) bors-commit:end --> 
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#5 <!-- bors-commit:start (Title of PR 5) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost
@@ -1133,8 +1134,8 @@ pub mod tests {
         insta::assert_snapshot!(repo.lock().get_pr(4).description, @"
         Successful merges:
 
-         - rust-lang/borstest#2 <!-- homu-commit:start <(Title of PR 2) > homu-commit:end -->
-         - rust-lang/borstest#3 <!-- homu-commit:start <(Title of PR 3) > homu-commit:end -->
+         - rust-lang/borstest#2 <!-- bors-commit:start (Title of PR 2) bors-commit:end --> 
+         - rust-lang/borstest#3 <!-- bors-commit:start (Title of PR 3) bors-commit:end --> 
 
         <!-- homu-ignore:start -->
         r? @ghost

@@ -356,14 +356,14 @@ fn bors_commit_author() -> CommitAuthor {
 /// HTML comment that marks the start of a bors ignore block.
 /// The block is called "homu" to maintain compatibility with the old bors implementation
 /// (called homu).
-const IGNORE_BLOCK_START: &str = "<!-- homu-ignore:start -->";
+pub const IGNORE_BLOCK_START: &str = "<!-- homu-ignore:start -->";
 /// HTML comment that marks the end of a bors ignore block.
-const IGNORE_BLOCK_END: &str = "<!-- homu-ignore:end -->";
+pub const IGNORE_BLOCK_END: &str = "<!-- homu-ignore:end -->";
 
 /// HTML comment that is not visible in a GitHub PR description, but is visible in the
 /// generated auto-commit message
-pub const COMMIT_BLOCK_START: &str = "<!-- homu-commit:start <";
-pub const COMMIT_BLOCK_END: &str = "> homu-commit:end -->";
+pub const COMMIT_BLOCK_START: &str = "<!-- bors-commit:start ";
+pub const COMMIT_BLOCK_END: &str = " bors-commit:end -->";
 
 /// Returns a string with the given content that will be ignored by bors on GitHub.
 pub fn make_text_ignored_by_bors(text: &str) -> String {
