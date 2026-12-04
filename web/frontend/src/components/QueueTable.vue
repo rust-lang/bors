@@ -32,7 +32,7 @@ const props = defineProps<{
   pendingBuilds: PendingBuild[];
   initialSelectedPrs: number[];
   repoUrl: string;
-  treeClosedPriority: number | null;
+  treeClosed: TreeClosedInfo | null;
   averageBuildDurationMs: number;
   nowMs: number;
   hoveredBuildPr: number | null;
@@ -410,8 +410,8 @@ function handleRowClick(event: MouseEvent, row: Row<typeof features, PullRequest
 
 function isRowTreeClosed(pr: PullRequest): boolean {
   return (
-    props.treeClosedPriority !== null &&
-    pr.priority < props.treeClosedPriority &&
+    props.treeClosed !== null &&
+    pr.priority < props.treeClosed.priority &&
     pr.status !== "pending"
   );
 }
@@ -425,7 +425,12 @@ function isRowRollupHovered(row: Row<typeof features, PullRequest>): boolean {
 }
 
 function computeRowTitle(pr: PullRequest): string {
-  const parts: string[] = [`Base branch: ${pr.base_branch}`];
+  const parts: string[] = [];
+  if (props.treeClosed && isRowTreeClosed(pr)) {
+    const reason = props.treeClosed.reason ? ` (${props.treeClosed.reason})` : "";
+    parts.push(`Paused: tree is closed below priority ${props.treeClosed.priority}${reason}`);
+  }
+  parts.push(`Base branch: ${pr.base_branch}`);
   if (isRollup(pr)) {
     parts.push(
       isRollupSelected(pr) ? "Deselect PRs of this rollup" : "Select PRs of this rollup",
@@ -651,7 +656,16 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
             <td>{{ row.original.author }}</td>
             <td class="wrapped limited-width">{{ formatAssignees(row.original) }}</td>
             <td>{{ row.original.approver ?? "" }}</td>
-            <td class="num-col">{{ row.original.priority }}</td>
+            <td
+              class="num-col"
+              :title="
+                isRowTreeClosed(row.original) && treeClosed
+                  ? `Below tree-closed priority threshold (${treeClosed.priority})`
+                  : undefined
+              "
+            >
+              {{ row.original.priority }}
+            </td>
 
             <td class="marker" :class="MARKER_CLASS[row.original.rollup ?? '']">
               <div class="rollup-mode">
@@ -910,8 +924,17 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
     padding: 0.75rem;
   }
 
-  .treeclosed {
-    opacity: 0.5;
+  .queue-table tbody tr.treeclosed {
+    color: var(--color-treeclosed-muted-fg);
+  }
+
+  .queue-table tbody tr.treeclosed > td:not(.status) {
+    opacity: 0.75;
+  }
+
+  .queue-table tbody tr.treeclosed.selected > td:not(.status),
+  .queue-table tbody tr.treeclosed.rollup-hover > td:not(.status) {
+    opacity: 0.9;
   }
 
   th.select-checkbox,
@@ -963,7 +986,12 @@ function sortIndicator(direction: false | "asc" | "desc"): string {
   }
 
   td.status[data-status="approved"]::before {
-    background-color: var(--color-approved)
+    background-color: var(--color-approved);
+  }
+
+  tr.treeclosed td.status[data-status="approved"]::before,
+  tr.treeclosed td.status[data-status="ready for merge"]::before {
+    background-color: var(--color-treeclosed-bar);
   }
 
   /* Progress bar background for pending builds */
