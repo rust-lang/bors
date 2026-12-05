@@ -114,6 +114,10 @@ git add .sqlx
 
 > Make sure to remove the `.sqlx` directory before running the `prepare` command, to ensure that leftover queries do not remain committed in the repository.
 
+## Frontend
+The queue page is a Vue app in `web/frontend`. See its [README](../web/frontend/README.md) for
+building it and for a dev server that works without running bors locally.
+
 ## How to test bors on live repositories
 Bors has a `cargo` test suite that you can run locally, but sometimes nothing beats an actual test on live, GitHub repositories. The bot has a staging deployment at the https://github.com/rust-lang/bors-kindergarten repository, where you can try it however you want.
 

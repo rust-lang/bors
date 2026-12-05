@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "watch": "vite build --watch",
-    "check": "vue-tsc --noEmit && prettier --check src",
-    "fmt": "prettier --write src"
+    "check": "vue-tsc --noEmit && prettier --check src dev",
+    "fmt": "prettier --write src dev"
   },
   "dependencies": {
     "@tanstack/vue-table": "^9.3.1",
