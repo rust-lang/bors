@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import {defineConfig} from "vite";
 import vue from "@vitejs/plugin-vue";
 
 // Vite is used only as a bundler. The output is written into `web/assets/vue`,
@@ -23,4 +23,6 @@ export default defineConfig({
       },
     },
   },
+  // Allow BORS_ environment variables to be inlined in Typescript files
+  envPrefix: ["BORS_"],
 });
