@@ -2,10 +2,14 @@
 
 {% block title %}Help - Bors{% endblock %}
 
+{% block header_title %}
+<h1>Bors</h1>
+{% endblock %}
+
+{% block header_links %}{% endblock %}
+
 {% block body %}
 <main class="prose">
-  <h1>Bors</h1>
-
   <h2>Repositories</h2>
   <ul class="repos">
     {% for repo in repos %}

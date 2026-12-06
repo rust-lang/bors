@@ -16,6 +16,17 @@
 <script type="text/javascript" src="/assets/vue/{{ queue_js_path }}"></script>
 {% endblock %}
 
+{% block header_title %}
+<h1>Bors queue - <a href="{{ data.repo_url }}" target="_blank">{{ data.repo_name }}</a></h1>
+{% endblock %}
+
+{% block header_links %}
+{% if data.ec2_configured %}
+<a href="/ec2/{{ data.repo_owner }}/{{ data.repo_name }}">EC2 instances</a> |
+{% endif %}
+{{ super() }}
+{% endblock %}
+
 {% block body %}
 <main>
   <div id="queue-app"></div>
