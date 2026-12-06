@@ -2,7 +2,6 @@
 //! for working with (GitHub) repositories.
 use octocrab::models::UserId;
 use octocrab::models::pulls::MergeableState;
-use octocrab::service::middleware::retry::RetryConfig;
 use octocrab::{
     DefaultOctocrabBuilderConfig, NoAuth, NoSvc, NotLayerReady, Octocrab, OctocrabBuilder,
 };
@@ -275,7 +274,5 @@ fn prepare_octocrab_client(
         .base_uri(base_uri)?
         .set_read_timeout(Some(timeout))
         .set_write_timeout(Some(timeout))
-        .set_connect_timeout(Some(timeout))
-        // Disable retrying, as we do our own retries
-        .add_retry_config(RetryConfig::None))
+        .set_connect_timeout(Some(timeout)))
 }
