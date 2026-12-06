@@ -20,7 +20,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use axum_embed::ServeEmbed;
 use chrono::Utc;
-use http::{Request, StatusCode};
+use http::{Method, Request, StatusCode};
 use pulldown_cmark::Parser;
 use rust_embed::Embed;
 use serde::de::Error;
@@ -30,10 +30,12 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
+use tower::ServiceBuilder;
 use tower::limit::ConcurrencyLimitLayer;
 use tower_http::CompressionLevel;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::compression::CompressionLayer;
+use tower_http::cors::CorsLayer;
 use tower_http::trace::TraceLayer;
 use tracing::Span;
 use webhook::GitHubWebhook;
@@ -166,13 +168,23 @@ pub fn create_app(state: ServerState) -> Router {
 
     let serve_assets = ServeEmbed::<Assets>::new();
 
+    // Allow CORS on the queue page so that the frontend can fetch data from the live page
+    let cors = CorsLayer::new()
+        .allow_methods([Method::GET])
+        // Allow requests from any origin
+        .allow_origin(tower_http::cors::Any);
+
     let api = create_api_router();
     Router::new()
         .route("/", get(index_handler))
         .route("/help", get(help_handler))
         .route(
             "/queue/{repo_name}",
-            get(queue_handler).layer(compression_layer.clone()),
+            get(queue_handler).layer(
+                ServiceBuilder::new()
+                    .layer(compression_layer.clone())
+                    .layer(cors),
+            ),
         )
         .route(
             "/ec2/{repo_owner}/{repo_name}",
