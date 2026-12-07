@@ -3,12 +3,12 @@ use crate::bors::build::load_workflow_runs;
 use crate::bors::build_queue::failed_workflow_runs;
 use crate::bors::comment::{format_failed_jobs, unapprove_not_approved};
 use crate::bors::handlers::{
-    InvalidationComment, InvalidationInfo, InvalidationReason, PullRequestData, deny_request,
+    InvalidationCommentPrefix, InvalidationInfo, InvalidationReason, PullRequestData, deny_request,
     has_permission, invalidate_pr,
 };
 use crate::bors::{Comment, FailedWorkflowRun, RepositoryState};
 use crate::database::BuildModel;
-use crate::github::{CommitSha, GithubRepoName, GithubUser, PullRequestNumber};
+use crate::github::{GithubRepoName, GithubUser, PullRequestNumber};
 use crate::permissions::PermissionType;
 use std::sync::Arc;
 
@@ -62,7 +62,7 @@ pub(super) async fn command_cause(
         .unwrap();
     let member_gh = repo.client.get_pull_request(member_db.number).await?;
 
-    let Some(approved_sha) = member_db.approved_sha() else {
+    let Some(_approved_sha) = member_db.approved_sha() else {
         repo.client
             .post_comment(member_db.number, unapprove_not_approved(), &db)
             .await?;
@@ -90,13 +90,10 @@ pub(super) async fn command_cause(
         &member_db,
         &member_gh,
         InvalidationInfo {
-            reason: InvalidationReason::Unapproval {
-                base_sha: member_gh.base.sha.clone(),
-                previously_approved_sha: CommitSha(approved_sha.to_owned()),
-            },
+            reason: InvalidationReason::Unapproval,
             comment_url: None,
         },
-        Some(InvalidationComment {
+        Some(InvalidationCommentPrefix {
             base_text: format!(
 ":broken_heart: This PR is [suspected by `@{}`]({comment_url}) to have failed tests as part of a rollup{jobs}
 After fixing the problem, consider running a try job for the failed job before re-approving.", author.username),
