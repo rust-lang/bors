@@ -2,10 +2,12 @@
 
 {% block title %}EC2 instances of {{ repo_owner }}/{{ repo_name }}{% endblock %}
 
+{% block header_title %}
+<h1>EC2 instances of <b>{{ repo_owner }}/{{ repo_name }}</b></h1>
+{% endblock %}
+
 {% block body %}
 <main>
-  <h1>EC2 instances of <b>{{ repo_owner }}/{{ repo_name }}</b></h1>
-
   <table class="data-table">
     <thead>
     <tr>

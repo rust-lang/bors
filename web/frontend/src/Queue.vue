@@ -55,20 +55,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <nav>
-    <h1 class="queue-title">
-      Bors queue -
-      <a :href="data.repo_url" target="_blank">{{ data.repo_name }}</a>
-    </h1>
-    <div>
-      <template v-if="data.ec2_configured">
-        <a :href="`/ec2/${data.repo_owner}/${data.repo_name}`">EC2 instances</a>
-        |
-      </template>
-      <a href="/help">Help</a>
-    </div>
-  </nav>
-
   <div v-if="data.tree_closed" class="tree-closed-banner" role="status">
     <!-- Icon from https://lucide.dev/icons/lock -->
     <svg
@@ -154,18 +140,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-nav {
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.queue-title {
-  margin-bottom: 0;
-}
-
 .tree-closed-banner {
   position: sticky;
   top: 0;
