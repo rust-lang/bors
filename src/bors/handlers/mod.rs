@@ -647,7 +647,7 @@ async fn handle_comment(
                             pr,
                             &comment.author,
                             &comment.html_url,
-                            cause_pr,
+                            &cause_pr,
                         )
                         .instrument(span)
                         .await

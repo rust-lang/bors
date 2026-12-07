@@ -7,7 +7,7 @@ use crate::bors::command::parser::change_queue_state::{
 };
 use crate::bors::command::{BorsCommand, CommandPrefix, DelegateCommand, Delegatee, Parent};
 use crate::database::DelegatedPermission;
-use crate::github::{CommitSha, PullRequestNumber};
+use crate::github::CommitSha;
 use pulldown_cmark::{Event, Parser, Tag, TagEnd, TextMergeStream};
 use std::collections::HashSet;
 use std::str::FromStr;
@@ -537,20 +537,9 @@ fn parser_cause(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> ParseRe
             "The `cause` command requires a pr number as an argument".to_string(),
         )));
     };
-    let pr = pr
-        .strip_prefix("https://github.com/rust-lang/rust/pull/")
-        .unwrap_or(pr);
-    let pr = pr.strip_suffix("/").unwrap_or(pr);
-    let pr = pr.strip_prefix("#").unwrap_or(pr);
-    let pr = pr.trim();
 
-    let Ok(pr) = pr.parse::<u64>() else {
-        return Some(Err(CommandParseError::ValidationError(
-            "The pr argument should be a pr number or URL".to_string(),
-        )));
-    };
     Some(Ok(BorsCommand::Cause {
-        cause_pr: PullRequestNumber(pr),
+        cause_pr: pr.to_string(),
     }))
 }
 
@@ -2853,76 +2842,69 @@ I am markdown HTML comment
     #[test]
     fn parse_cause_num() {
         let cmds = parse_commands(r#"@bors cause 123"#);
-        insta::assert_debug_snapshot!(cmds, @"
+        insta::assert_debug_snapshot!(cmds, @r#"
         [
             Ok(
                 Cause {
-                    cause_pr: PullRequestNumber(
-                        123,
-                    ),
+                    cause_pr: "123",
                 },
             ),
         ]
-        ");
+        "#);
     }
 
     #[test]
     fn parse_cause_hash_num() {
         let cmds = parse_commands(r#"@bors cause #123"#);
-        insta::assert_debug_snapshot!(cmds, @"
+        insta::assert_debug_snapshot!(cmds, @r##"
         [
             Ok(
                 Cause {
-                    cause_pr: PullRequestNumber(
-                        123,
-                    ),
+                    cause_pr: "#123",
                 },
             ),
         ]
-        ");
+        "##);
     }
 
     #[test]
     fn parse_cause_url1() {
         let cmds = parse_commands(r#"@bors cause https://github.com/rust-lang/rust/pull/123"#);
-        insta::assert_debug_snapshot!(cmds, @"
+        insta::assert_debug_snapshot!(cmds, @r#"
         [
             Ok(
                 Cause {
-                    cause_pr: PullRequestNumber(
-                        123,
-                    ),
+                    cause_pr: "https://github.com/rust-lang/rust/pull/123",
                 },
             ),
         ]
-        ");
+        "#);
     }
 
     #[test]
     fn parse_cause_url2() {
         let cmds = parse_commands(r#"@bors cause https://github.com/rust-lang/rust/pull/123/"#);
-        insta::assert_debug_snapshot!(cmds, @"
+        insta::assert_debug_snapshot!(cmds, @r#"
         [
             Ok(
                 Cause {
-                    cause_pr: PullRequestNumber(
-                        123,
-                    ),
+                    cause_pr: "https://github.com/rust-lang/rust/pull/123/",
                 },
             ),
         ]
-        ");
+        "#);
     }
 
     #[test]
     fn parse_cause_invalid() {
+        // This is checked outside the command parser, because it needs the repo name
         let cmds = parse_commands(r#"@bors cause meow"#);
         insta::assert_debug_snapshot!(cmds, @r#"
         [
-            Err(
-                ValidationError(
-                    "The pr argument should be a pr number or URL",
-                ),
+            Ok(
+                Cause {
+                    cause_pr: "meow",
+                },
             ),
         ]
         "#);

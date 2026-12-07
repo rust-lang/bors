@@ -3,7 +3,6 @@ use std::fmt;
 use std::fmt::{Display, Formatter};
 use std::str::FromStr;
 
-use crate::github::PullRequestNumber;
 use crate::permissions::PermissionType;
 use crate::{database::DelegatedPermission, github::CommitSha};
 pub use parser::{CommandParseError, CommandParser};
@@ -213,5 +212,5 @@ pub enum BorsCommand {
     Cancel,
     /// Can be used on a rollup to unapprove a member of that rollup.
     /// It will forward the logs of the failed job to the member.
-    Cause { cause_pr: PullRequestNumber },
+    Cause { cause_pr: String },
 }

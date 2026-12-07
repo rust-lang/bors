@@ -8,7 +8,7 @@ use crate::bors::handlers::{
 };
 use crate::bors::{Comment, FailedWorkflowRun, RepositoryState};
 use crate::database::BuildModel;
-use crate::github::{CommitSha, GithubUser, PullRequestNumber};
+use crate::github::{CommitSha, GithubRepoName, GithubUser, PullRequestNumber};
 use crate::permissions::PermissionType;
 use std::sync::Arc;
 
@@ -18,12 +18,23 @@ pub(super) async fn command_cause(
     rollup: PullRequestData<'_>,
     author: &GithubUser,
     comment_url: &str,
-    cause: PullRequestNumber,
+    cause: &str,
 ) -> anyhow::Result<()> {
     if !has_permission(&repo, author, rollup, PermissionType::Review).await? {
         deny_request(&repo, &db, rollup.number(), author, PermissionType::Review).await?;
         return Ok(());
     };
+
+    let cause = match parse_cause(repo.repository(), cause) {
+        Ok(pr) => pr,
+        Err(err) => {
+            repo.client
+                .post_comment(rollup.number(), Comment::new(err.to_string()), &db)
+                .await?;
+            return Ok(());
+        }
+    };
+
     if !db.is_rollup(rollup.db).await? {
         repo.client
             .post_comment(
@@ -96,13 +107,27 @@ After fixing the problem, consider running a try job for the failed job before r
     Ok(())
 }
 
+fn parse_cause(repo: &GithubRepoName, pr: &str) -> Result<PullRequestNumber, &'static str> {
+    let pr = pr
+        .strip_prefix(&format!("https://github.com/{repo}/pull/"))
+        .unwrap_or(pr);
+    let pr = pr.strip_suffix("/").unwrap_or(pr);
+    let pr = pr.strip_prefix("#").unwrap_or(pr);
+    let pr = pr.trim();
+
+    let Ok(pr) = pr.parse::<u64>() else {
+        return Err("The pr argument should be a pr number or URL");
+    };
+    Ok(PullRequestNumber(pr))
+}
+
 async fn select_failed_runs_for_pr(
     pr: &PullRequestData<'_>,
     db: &PgDbClient,
     repo: &RepositoryState,
 ) -> anyhow::Result<Vec<FailedWorkflowRun>> {
-    let try_job_failures = failed_runs_for_buid(pr.db.try_build.as_ref(), db, repo).await?;
-    let auto_job_failures = failed_runs_for_buid(pr.db.auto_build.as_ref(), db, repo).await?;
+    let try_job_failures = failed_runs_for_build(pr.db.try_build.as_ref(), db, repo).await?;
+    let auto_job_failures = failed_runs_for_build(pr.db.auto_build.as_ref(), db, repo).await?;
 
     // If both failed, prefer the auto job failures since those are more likely to be relevant
     Ok(
@@ -114,13 +139,13 @@ async fn select_failed_runs_for_pr(
     )
 }
 
-async fn failed_runs_for_buid(
+async fn failed_runs_for_build(
     build: Option<&BuildModel>,
     db: &PgDbClient,
     repo: &RepositoryState,
 ) -> anyhow::Result<Vec<FailedWorkflowRun>> {
-    if let Some(try_build) = build {
-        let workflow_runs = load_workflow_runs(repo, db, try_build).await?;
+    if let Some(build) = build {
+        let workflow_runs = load_workflow_runs(repo, db, build).await?;
         let mut runs = failed_workflow_runs(repo, workflow_runs).await;
         runs.retain(|run| !run.failed_jobs.is_empty());
         Ok(runs)
