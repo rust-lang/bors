@@ -15,7 +15,7 @@ use crate::bors::comment::{
     auto_build_push_failed_comment, auto_build_started_comment, auto_build_succeeded_comment,
 };
 use crate::bors::handlers::{
-    InvalidationComment, InvalidationInfo, InvalidationReason, invalidate_pr, unapprove_pr,
+    InvalidationCommentPrefix, InvalidationInfo, InvalidationReason, invalidate_pr, unapprove_pr,
 };
 use crate::bors::mergeability_queue::{MergeabilityQueueSender, update_pr_with_known_mergeability};
 use crate::bors::unroll_queue::UnrollQueueSender;
@@ -472,7 +472,7 @@ async fn handle_start_auto_build(
                     sha: actual.clone(),
                 }),
                 Some(
-                    InvalidationComment::new(format!(
+                    InvalidationCommentPrefix::new(format!(
                         r#"Commit SHA did not match the approved SHA during a merge attempt.
 Approved commit SHA: {approved}
 Actual head SHA: {actual}"#,
@@ -1505,6 +1505,8 @@ merge_queue_enabled = false
             Actual head SHA: pr-1-sha-modified
 
             This pull request was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             ctx.pr(()).await.expect_unapproved();
 

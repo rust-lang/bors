@@ -8,7 +8,9 @@ use crate::bors::comment::{
     force_non_approve_pr_comment, tentative_approval_failed_comment, unapprove_non_open_pr_comment,
     unapprove_not_approved,
 };
-use crate::bors::handlers::{InvalidationInfo, InvalidationReason, PullRequestData, deny_request};
+use crate::bors::handlers::{
+    InvalidationCommentPrefix, InvalidationInfo, InvalidationReason, PullRequestData, deny_request,
+};
 use crate::bors::handlers::{has_permission, invalidate_pr};
 use crate::bors::labels::handle_label_trigger;
 use crate::bors::merge_queue::MergeQueueSender;
@@ -16,8 +18,8 @@ use crate::bors::{Comment, PullRequestStatus};
 use crate::database::{ApprovalInfo, ApprovalMode, PullRequestModel};
 use crate::database::{ApprovalStatus, DelegatedPermission};
 use crate::database::{MergeableState, TreeState};
-use crate::github::{CommitSha, LabelTrigger, PullRequest, PullRequestInfo};
 use crate::github::{GithubUser, PullRequestNumber};
+use crate::github::{LabelTrigger, PullRequest, PullRequestInfo};
 use crate::permissions::PermissionType;
 use crate::{BorsContext, PgDbClient, ZulipClient};
 use std::sync::Arc;
@@ -362,25 +364,22 @@ pub(super) async fn command_unapprove(
         return Ok(());
     }
 
-    let Some(approved_sha) = pr.db.approved_sha() else {
+    if pr.db.approved_sha().is_none() {
         repo_state
             .client
             .post_comment(pr_num, unapprove_not_approved(), &db)
             .await?;
         return Ok(());
-    };
+    }
 
     invalidate_pr(
         &repo_state,
         &db,
         pr.db,
         pr.github,
-        InvalidationInfo::new(InvalidationReason::Unapproval {
-            base_sha: pr.github.base.sha.clone(),
-            previously_approved_sha: CommitSha(approved_sha.to_owned()),
-        })
-        .with_comment_url(comment_url.to_string()),
-        None,
+        InvalidationInfo::new(InvalidationReason::Unapproval)
+            .with_comment_url(comment_url.to_string()),
+        Some(InvalidationCommentPrefix::empty()),
     )
     .await?;
 

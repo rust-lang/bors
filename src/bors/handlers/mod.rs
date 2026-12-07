@@ -887,7 +887,10 @@ pub enum InvalidationReason {
     /// A new commit was pushed to the pull request.
     /// If it was approved, it will be unapproved.
     /// If it was contained in any rollups, they will be closed.
-    CommitShaChanged { sha: CommitSha },
+    CommitShaChanged {
+        /// The SHA that was pushed to the PR.
+        sha: CommitSha,
+    },
     /// The base branch of the PR has changed.
     BaseBranchChanged,
     /// The pull request was closed.
@@ -895,12 +898,7 @@ pub enum InvalidationReason {
     /// If it was contained in any rollups, they will be closed.
     Close,
     /// The pull request was unapproved, but its contents (HEAD SHA) should still be the same.
-    Unapproval {
-        /// Base SHA of the PR at the time of unapproval.
-        base_sha: CommitSha,
-        /// SHA that was previously approved before `@bors r-` was issued.
-        previously_approved_sha: CommitSha,
-    },
+    Unapproval,
     /// A member of a rollup was invalidated.
     RollupMemberInvalidated {
         member: PullRequestNumber,
@@ -935,7 +933,7 @@ pub async fn unapprove_pr_if_sha_changed(
     Ok(unapproved)
 }
 
-pub struct InvalidationComment {
+pub struct InvalidationCommentPrefix {
     /// Start of the invalidation comment
     base_text: String,
     /// Should the comment be sent even if no unapproval happened and thus only `base_text`
@@ -943,12 +941,18 @@ pub struct InvalidationComment {
     post_always: bool,
 }
 
-impl InvalidationComment {
+impl InvalidationCommentPrefix {
     pub fn new(base_text: String) -> Self {
         Self {
             base_text,
             post_always: false,
         }
+    }
+
+    /// Comment without any specific prefix.
+    /// It will only be posted if any generic suffixes would be added to it.
+    pub fn empty() -> Self {
+        Self::new(String::new())
     }
 
     pub fn post_always(self) -> Self {
@@ -982,14 +986,15 @@ pub struct MaybeInvalidatedRollup {
 ///
 /// `comment` may contain the start of a comment that will be posted on the PR if invalidation
 /// actually happened.
-/// If nothing else would be added to the `comment` text, no comment will be sent!
+/// If it is `None`, no comment will be sent.
+/// Else, if nothing else would be added to the `comment` text, no comment will be sent!
 pub async fn invalidate_pr(
     repo_state: &RepositoryState,
     db: &PgDbClient,
     pr_db: &PullRequestModel,
     pr_gh: &PullRequest,
     info: InvalidationInfo,
-    comment: Option<InvalidationComment>,
+    comment: Option<InvalidationCommentPrefix>,
 ) -> anyhow::Result<InvalidationOutcome> {
     // Step 1: unapprove the pull request if it was approved
     // This happens everytime the PR is invalidated, if it was approved before with a different
@@ -1009,7 +1014,7 @@ pub async fn invalidate_pr(
             }
             InvalidationReason::Close
             | InvalidationReason::BaseBranchChanged
-            | InvalidationReason::Unapproval { .. }
+            | InvalidationReason::Unapproval
             | InvalidationReason::RollupMemberInvalidated { .. } => {
                 unapprove_pr(repo_state, db, pr_db, &pr_gh.clone().into()).await?;
                 true
@@ -1025,7 +1030,7 @@ pub async fn invalidate_pr(
                 AutoBuildCancelReason::PushToPR
             }
             InvalidationReason::Close => AutoBuildCancelReason::Close,
-            InvalidationReason::Unapproval { .. } => AutoBuildCancelReason::Unapproval,
+            InvalidationReason::Unapproval => AutoBuildCancelReason::Unapproval,
             InvalidationReason::RollupMemberInvalidated { reason, .. } => get_cancel_reason(reason),
         }
     }
@@ -1063,7 +1068,7 @@ pub async fn invalidate_pr(
         InvalidationReason::CommitShaChanged { .. }
         | InvalidationReason::BaseBranchChanged
         | InvalidationReason::Close
-        | InvalidationReason::Unapproval { .. } => true,
+        | InvalidationReason::Unapproval => true,
         // We do not assume that rollups contain other rollups
         InvalidationReason::RollupMemberInvalidated { .. } => false,
     };
@@ -1099,12 +1104,12 @@ pub async fn invalidate_pr(
                         reason: Box::new(reason),
                     })
                         .with_comment_url(comment_url),
-                    None,
+                    Some(InvalidationCommentPrefix::empty()),
                 )
                     .await?;
                 anyhow::Ok(MaybeInvalidatedRollup {
                     number: rollup_pr.number,
-                    outcome
+                    outcome,
                 })
             }
                 .instrument(span)
@@ -1130,15 +1135,18 @@ pub async fn invalidate_pr(
         unapproved: pr_unapproved,
         closed: pr_closed,
     };
-    if let Some(comment) = invalidation_comment(
-        pr_db,
-        auto_build_cancel_message,
-        comment_url,
-        comment,
-        info.reason,
-        invalidated_rollups,
-        outcome,
-    ) {
+    if let Some(prefix) = comment
+        && let Some(comment) = invalidation_comment(
+            pr_db,
+            pr_gh,
+            auto_build_cancel_message,
+            comment_url,
+            prefix,
+            info.reason,
+            invalidated_rollups,
+            outcome,
+        )
+    {
         repo_state
             .client
             .post_comment(pr_gh.number, comment, db)
@@ -1148,11 +1156,13 @@ pub async fn invalidate_pr(
     Ok(outcome)
 }
 
+#[expect(clippy::too_many_arguments)]
 pub fn invalidation_comment(
     pr_db: &PullRequestModel,
+    pr_gh: &PullRequest,
     build_cancelled_msg: Option<String>,
     invalidation_comment_url: Option<String>,
-    comment: Option<InvalidationComment>,
+    comment: InvalidationCommentPrefix,
     reason: InvalidationReason,
     invalidated_rollups: Vec<MaybeInvalidatedRollup>,
     outcome: InvalidationOutcome,
@@ -1165,10 +1175,7 @@ pub fn invalidation_comment(
         .filter(|rollup| rollup.outcome.unapproved || rollup.outcome.closed)
         .collect();
 
-    let mut msg = comment
-        .as_ref()
-        .map(|c| c.base_text.clone())
-        .unwrap_or_default();
+    let mut msg = comment.base_text.clone();
 
     let mut append = |fmt| {
         if !msg.is_empty() {
@@ -1196,7 +1203,7 @@ pub fn invalidation_comment(
                 format!("{} its base branch", wrap("changed"))
             }
             InvalidationReason::Close => format!("was {}", wrap("closed")),
-            InvalidationReason::Unapproval { .. } => format!("was {}", wrap("unapproved")),
+            InvalidationReason::Unapproval => format!("was {}", wrap("unapproved")),
             InvalidationReason::RollupMemberInvalidated { .. } => {
                 format!("was {}", wrap("invalidated"))
             }
@@ -1267,25 +1274,28 @@ pub fn invalidation_comment(
     }
 
     // Add triagebot "View changes since this review" link
-    if let InvalidationReason::Unapproval {
-        previously_approved_sha,
-        base_sha,
-    } = reason
-        && outcome.unapproved
-    {
-        append(format!(
-            "[View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{previously_approved_sha})",
-            pr_db.repository.owner(),
-            pr_db.repository.name(),
-            pr_db.number,
-        ));
+    if outcome.unapproved {
+        match reason {
+            InvalidationReason::CommitShaChanged { .. } | InvalidationReason::Unapproval => {
+                let base_sha = &pr_gh.base.sha;
+                if let Some(previously_approved_sha) = pr_db.approved_sha() {
+                    append(format!(
+                        "[View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{previously_approved_sha})",
+                        pr_db.repository.owner(),
+                        pr_db.repository.name(),
+                        pr_db.number,
+                    ));
+                }
+            }
+            InvalidationReason::BaseBranchChanged
+            | InvalidationReason::Close
+            | InvalidationReason::RollupMemberInvalidated { .. } => {}
+        }
     }
-
-    let post_always = comment.as_ref().map(|c| c.post_always).unwrap_or(false);
 
     // If we have nothing to post or the comment equals the base comment and post_always is false,
     // do not send any comment.
-    if msg.is_empty() || (msg == comment.map(|c| c.base_text).unwrap_or_default() && !post_always) {
+    if msg.is_empty() || (msg == comment.base_text && !comment.post_always) {
         None
     } else {
         Some(Comment::new(msg))
