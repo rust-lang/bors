@@ -17,12 +17,12 @@
 {% endblock %}
 
 {% block header_title %}
-<h1>Bors queue - <a href="{{ data.repo_url }}" target="_blank">{{ data.repo_name }}</a></h1>
+<h1>Bors queue - <a class="nav-link" href="{{ data.repo_url }}" target="_blank">{{ data.repo_name }}</a></h1>
 {% endblock %}
 
 {% block header_links %}
 {% if data.ec2_configured %}
-<a href="/ec2/{{ data.repo_owner }}/{{ data.repo_name }}">EC2 instances</a> |
+<a class="nav-link" href="/ec2/{{ data.repo_owner }}/{{ data.repo_name }}">EC2 instances</a> |
 {% endif %}
 {{ super() }}
 {% endblock %}
@@ -32,7 +32,7 @@
   <div id="queue-app"></div>
 
   <div style="text-align: center; margin-top: 1em;">
-    <a href="https://github.com/rust-lang/bors">Contribute on GitHub</a>
+    <a class="nav-link" href="https://github.com/rust-lang/bors">Contribute on GitHub</a>
   </div>
 </main>
 {% endblock %}
