@@ -116,7 +116,7 @@ fn parse_cause(repo: &GithubRepoName, pr: &str) -> Result<PullRequestNumber, &'s
     let pr = pr.trim();
 
     let Ok(pr) = pr.parse::<u64>() else {
-        return Err("The pr argument should be a pr number or URL");
+        return Err("The PR argument should be a PR number or a GitHub URL to a PR.");
     };
     Ok(PullRequestNumber(pr))
 }

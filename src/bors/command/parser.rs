@@ -534,7 +534,7 @@ fn parser_cause(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> ParseRe
     };
     let [CommandPart::Bare(pr), ..] = parts else {
         return Some(Err(CommandParseError::ValidationError(
-            "The `cause` command requires a pr number as an argument".to_string(),
+            "The `cause` command requires a PR number as an argument".to_string(),
         )));
     };
 
@@ -2832,7 +2832,7 @@ I am markdown HTML comment
         [
             Err(
                 ValidationError(
-                    "The `cause` command requires a pr number as an argument",
+                    "The `cause` command requires a PR number as an argument",
                 ),
             ),
         ]

@@ -48,7 +48,7 @@ mod tests {
 
             ## PR management: Other
             - `r-`: Unapprove this PR
-            - `cause <PR>`: Unapprove a member of a rollup, and send a comment with the logs of the failed job(s) to that member.
+            - `cause <PR>`: Unapprove a member of a rollup, and send a comment with the logs of the failed job(s) to that member `<PR>`.
             - `delegate[=<user>] [try|review]`: Delegate permissions for running try builds or approving to the PR author or the specified `<user>`.
                 - If no `<user>` is specified, the PR author is delegated the permission.
                 - The default permission is `review`.
