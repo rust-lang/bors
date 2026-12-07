@@ -1417,6 +1417,8 @@ also include this pls"
             This pull request was unapproved.
 
             This PR was contained in a rollup (#4), which was closed.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/3/main-sha1..pr-3-sha)
             ");
             insta::assert_snapshot!(ctx.get_next_comment_text(4).await?, @"
             PR #3, which is a member of this rollup, changed its commit SHA to `foo`.
@@ -1497,6 +1499,8 @@ also include this pls"
             This pull request was unapproved.
 
             This PR was contained in a rollup (#4), which was closed.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/2/main-sha1..pr-2-sha)
             ");
             insta::assert_snapshot!(ctx.get_next_comment_text(3).await?, @":hourglass: Testing commit pr-3-sha with merge merge-0-pr-3-d7d45f1f-reauthored-to-bors...");
             insta::assert_snapshot!(ctx.get_next_comment_text(4).await?, @"

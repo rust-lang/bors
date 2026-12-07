@@ -5,7 +5,7 @@ use crate::bors::gitops_queue::{
     GitOpsCommand, GitOpsQueueSender, PullRequestId, PushCallback, PushCommand,
 };
 use crate::bors::handlers::{
-    InvalidationComment, InvalidationInfo, InvalidationReason, PullRequestData, invalidate_pr,
+    InvalidationCommentPrefix, InvalidationInfo, InvalidationReason, PullRequestData, invalidate_pr,
 };
 use crate::bors::{
     CommandPrefix, Comment, RepositoryState, bors_commit_author, hide_tagged_comments,
@@ -244,7 +244,7 @@ pub(super) async fn command_squash(
                 })
                 .with_comment_url(notify_comment.html_url.to_string()),
                 Some(
-                    InvalidationComment::new(format!(
+                    InvalidationCommentPrefix::new(format!(
                         ":hammer: {} {action} squashed into {commit}.",
                         pr_github.commit_count,
                     ))
@@ -753,6 +753,8 @@ mod tests {
             :hammer: 2 commits were squashed into sha2-reauthored-to-default-user.
 
             This pull request was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..sha2)
             ");
             ctx.pr(()).await.expect_unapproved();
 

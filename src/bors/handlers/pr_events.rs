@@ -6,7 +6,7 @@ use crate::bors::event::{
 };
 
 use crate::bors::comment::CommentTag;
-use crate::bors::handlers::{InvalidationComment, InvalidationInfo, invalidate_pr};
+use crate::bors::handlers::{InvalidationCommentPrefix, InvalidationInfo, invalidate_pr};
 use crate::bors::handlers::{InvalidationReason, handle_comment};
 use crate::bors::mergeability_queue::{
     MergeabilityQueueSender, set_pr_mergeability_based_on_user_action,
@@ -14,7 +14,7 @@ use crate::bors::mergeability_queue::{
 use crate::bors::process::QueueSenders;
 use crate::bors::{AUTO_BRANCH_NAME, BorsContext, hide_tagged_comments};
 use crate::bors::{PullRequestStatus, RepositoryState};
-use crate::database::{PullRequestModel, UpsertPullRequestParams};
+use crate::database::{ApprovalStatus, PullRequestModel, UpsertPullRequestParams};
 use crate::github::CommitSha;
 use std::sync::Arc;
 
@@ -42,7 +42,7 @@ pub(super) async fn handle_pull_request_edited(
         &pr_model,
         pr,
         InvalidationInfo::new(InvalidationReason::BaseBranchChanged),
-        Some(InvalidationComment::new(format!(
+        Some(InvalidationCommentPrefix::new(format!(
             ":warning: The base branch changed to `{base_name}`.",
             base_name = payload.pull_request.base.name
         ))),
@@ -66,6 +66,25 @@ pub(super) async fn handle_push_to_pull_request(
 
     hide_tagged_comments(&repo_state, &db, &pr_model, CommentTag::MergeConflict).await?;
 
+    let was_approved = match pr_model.approval_status {
+        ApprovalStatus::NotApproved => false,
+        ApprovalStatus::TentativelyApproved(_) | ApprovalStatus::Approved(_) => true,
+    };
+    let had_failed_auto_build = pr_model
+        .auto_build
+        .as_ref()
+        .map(|b| b.status.is_failure())
+        .unwrap_or(false);
+
+    let comment = if was_approved && !had_failed_auto_build {
+        Some(InvalidationCommentPrefix::new(format!(
+            ":warning: A new commit `{}` was pushed.",
+            pr.head.sha
+        )))
+    } else {
+        None
+    };
+
     invalidate_pr(
         &repo_state,
         &db,
@@ -74,10 +93,7 @@ pub(super) async fn handle_push_to_pull_request(
         InvalidationInfo::new(InvalidationReason::CommitShaChanged {
             sha: pr.head.sha.clone(),
         }),
-        Some(InvalidationComment::new(format!(
-            ":warning: A new commit `{}` was pushed.",
-            pr.head.sha
-        ))),
+        comment,
     )
     .await?;
     Ok(())
@@ -139,7 +155,7 @@ pub(super) async fn handle_pull_request_closed(
         &pr_model,
         &payload.pull_request,
         InvalidationInfo::new(InvalidationReason::Close),
-        None,
+        Some(InvalidationCommentPrefix::empty()),
     )
     .await?;
     Ok(())
@@ -393,6 +409,8 @@ mod tests {
             :warning: A new commit `foo` was pushed.
 
             This pull request was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             "
             );
             ctx.pr(()).await.expect_unapproved();
@@ -937,6 +955,8 @@ conflict = ["+conflict"]
             Auto build was cancelled due to push. Cancelled workflows:
 
             - https://github.com/rust-lang/borstest/actions/runs/1
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             ctx.expect_cancelled_workflows((), &[run_id]);
             Ok(())
@@ -962,6 +982,8 @@ conflict = ["+conflict"]
             This pull request was unapproved.
 
             Auto build was cancelled due to push. It was not possible to cancel some workflows.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/1/main-sha1..pr-1-sha)
             ");
             Ok(())
         })
