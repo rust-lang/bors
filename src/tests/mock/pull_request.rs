@@ -320,8 +320,6 @@ async fn mock_pr_labels(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
 // https://docs.github.com/en/rest/pulls/pulls?apiVersion=2022-11-28#list-commits-on-a-pull-request
 async fn mock_pr_commits(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
     let repo_name = repo.lock().full_name();
-    let repo2 = repo.clone();
-    // Add label(s)
     dynamic_mock_req(
         move |_req: &Request, [pr_number]: [&str; 1]| {
             let pr_number: u64 = pr_number.parse().unwrap();
@@ -406,25 +404,6 @@ async fn mock_pr_commits(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
         },
         "GET",
         format!("^/repos/{repo_name}/pulls/([0-9]+)/commits"),
-    )
-    .mount(mock_server)
-    .await;
-
-    // Remove label(s)
-    dynamic_mock_req(
-        move |_req: &Request, [pr_number, label_name]: [&str; 2]| {
-            let pr_number: u64 = pr_number.parse().unwrap();
-
-            let mut repo = repo2.lock();
-            let Some(pr) = repo.pulls_mut().get_mut(&pr_number) else {
-                return ResponseTemplate::new(404);
-            };
-            pr.remove_label(label_name);
-
-            ResponseTemplate::new(200).set_body_json::<&[GitHubLabel]>(&[])
-        },
-        "DELETE",
-        format!("/repos/{repo_name}/issues/([0-9]+)/labels/(.*)"),
     )
     .mount(mock_server)
     .await;
