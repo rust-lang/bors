@@ -830,13 +830,13 @@ pub async fn update_pr_with_known_mergeability(
     );
 
     // Unapprove PR if needed
-    let unapproved = if let MergeableState::HasConflicts = new_mergeable_state
-        && db_pr.is_fully_approved()
+    let unapproved_sha = if let MergeableState::HasConflicts = new_mergeable_state
+        && let Some(sha) = db_pr.approved_sha()
     {
         unapprove_pr(repo, db, db_pr, gh_pr).await?;
-        true
+        Some(sha)
     } else {
-        false
+        None
     };
 
     // We update what is in the DB.
@@ -861,7 +861,7 @@ pub async fn update_pr_with_known_mergeability(
         repo.client
             .post_comment(
                 db_pr.number,
-                merge_conflict_comment(conflict_source, unapproved),
+                merge_conflict_comment(db_pr, &gh_pr.base_sha, conflict_source, unapproved_sha),
                 db,
             )
             .await?;
