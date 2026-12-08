@@ -4,6 +4,7 @@ use std::sync::Arc;
 use crate::PgDbClient;
 use crate::bors::Comment;
 use crate::bors::RepositoryState;
+use crate::build_info::BuildInfo;
 use crate::github::PullRequestNumber;
 
 pub(super) async fn command_ping(
@@ -16,8 +17,15 @@ pub(super) async fn command_ping(
     // We don't embed the git version automatically, e.g. through the
     // `git-version` crate, because for production we build bors in Docker anyway, where there
     // is no git repo.
-    let git_version = option_env!("GIT_VERSION").unwrap_or_else(|| "unknown");
-    writeln!(msg, "\n\nbors build: `{git_version}`").unwrap();
+    let build_info = BuildInfo::get();
+    writeln!(
+        msg,
+        "\n\nbors build: `{}`",
+        build_info
+            .as_ref()
+            .map(|i| i.commit_sha.0.as_str())
+            .unwrap_or("unknown")
+    )?;
     repo.client
         .post_comment(pr_number, Comment::new(msg), db)
         .await?;

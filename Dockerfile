@@ -37,9 +37,12 @@ COPY --from=frontend /app/web/assets/vue web/assets/vue
 RUN gzip --keep --best --force --recursive web/assets
 
 ARG GIT_VERSION=unknown
-ENV GIT_VERSION=${GIT_VERSION}
+ENV BORS_COMMIT_SHA=${GIT_VERSION}
 
-RUN cargo build --release
+ARG GITHUB_REPO=rust-lang/bors
+ENV BORS_REPOSITORY=${GITHUB_REPO}
+
+RUN BORS_BUILD_TIME=$(date -Iseconds) cargo build --release
 
 FROM ubuntu:24.04 AS runtime
 

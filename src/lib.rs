@@ -40,5 +40,6 @@ pub use zulip::ZulipClient;
 #[cfg(test)]
 static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
+mod build_info;
 #[cfg(test)]
 mod tests;

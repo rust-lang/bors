@@ -33,7 +33,9 @@ runs:
         push: true
         cache-from: type=gha
         cache-to: type=gha,mode=max
-        build-args: GIT_VERSION=${{ github.sha }}
+        build-args: |
+          GIT_VERSION=${{ github.sha }}
+          GITHUB_REPO=${{ github.repository }}
 
     - name: Kick ECS to deploy new version
       shell: bash
