@@ -212,6 +212,10 @@
     a:visited {
       color: var(--color-link-visited);
     }
+
+    a:where(.nav-link):visited {
+      color: var(--color-link);
+    }
   
     a:hover {
       color: var(--color-link-hover);
@@ -358,7 +362,7 @@
 <header class="site-header">
   <div>{% block header_title %}{% endblock %}</div>
   <div class="site-header-actions">
-    <nav>{% block header_links %}<a href="/help">Help</a>{% endblock %}</nav>
+    <nav>{% block header_links %}<a class="nav-link" href="/help">Help</a>{% endblock %}</nav>
       <button type="button" id="theme-toggle" class="theme-toggle"
         title="Switch between light and dark theme" aria-label="Switch between light and dark theme">
         <!-- Icon from https://lucide.dev/icons/sun-moon -->

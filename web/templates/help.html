@@ -14,7 +14,7 @@
   <ul class="repos">
     {% for repo in repos %}
     <li>
-      <a href="queue/{{ repo.name }}">{{ repo.name }}</a>
+      <a class="nav-link" href="queue/{{ repo.name }}">{{ repo.name }}</a>
       {% if repo.treeclosed %} [TREECLOSED] {% endif %}
       {% if !repo.bors_merge_queue_enabled %} <span
         title="Bors does not perform merges on this repo">(auxiliary)</span>{% endif %}
@@ -29,7 +29,7 @@
   {{ help | safe }}
 
   <div style="text-align: center; margin-top: 1em;">
-    <a href="https://github.com/rust-lang/bors">Contribute on GitHub</a>
+    <a class="nav-link" href="https://github.com/rust-lang/bors">Contribute on GitHub</a>
   </div>
 </main>
 {% endblock %}
