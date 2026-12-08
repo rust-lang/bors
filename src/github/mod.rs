@@ -159,6 +159,8 @@ pub struct PullRequestInfo {
     pub status: PullRequestStatus,
     pub mergeable_state: MergeableState,
     pub labels: Vec<String>,
+    /// SHA of the base branch of the PR.
+    pub base_sha: CommitSha,
 }
 
 impl From<PullRequest> for PullRequestInfo {
@@ -168,6 +170,7 @@ impl From<PullRequest> for PullRequestInfo {
             status: pr.status,
             mergeable_state: pr.mergeable_state,
             labels: pr.labels,
+            base_sha: pr.base.sha,
         }
     }
 }

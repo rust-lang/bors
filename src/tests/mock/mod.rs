@@ -373,6 +373,7 @@ async fn mock_graphql(github: Arc<Mutex<GitHub>>, mock_server: &MockServer) {
                                     MergeableState::Clean => "MERGEABLE",
                                     _ => "CONFLICTING",
                                 },
+                                "baseRefOid": pr.base_branch.sha(),
                                 "labels": {
                                     "nodes": pr.labels.iter().map(|label| serde_json::json!({ "name": label })).collect::<Vec<_>>(),
                                     "pageInfo": {
