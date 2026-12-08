@@ -811,6 +811,8 @@ report_merge_conflicts = false
             :umbrella: The latest upstream changes made this pull request unmergeable. Please [resolve the merge conflicts by rebasing](https://rustc-dev-guide.rust-lang.org/git.html#rebasing-and-conflicts).
 
             This pull request was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/2/main-sha1..pr-2-sha)
             ");
             ctx.pr(pr.id()).await.expect_unapproved();
 

@@ -532,6 +532,7 @@ impl PullRequestModel {
         }
     }
 
+    /// Commit SHA that was at least tentatively approved.
     pub fn approved_sha(&self) -> Option<&str> {
         match &self.approval_status {
             ApprovalStatus::TentativelyApproved(info) | ApprovalStatus::Approved(info) => {

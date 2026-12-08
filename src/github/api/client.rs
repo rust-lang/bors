@@ -982,6 +982,7 @@ impl GithubRepositoryClient {
                             closedAt
                             isDraft
                             mergeable
+                            baseRefOid
                             labels(first: 100){
                                 nodes {
                                     name
@@ -1040,6 +1041,8 @@ impl GithubRepositoryClient {
             #[serde(rename = "isDraft")]
             is_draft: bool,
             mergeable: GraphQLMergeableState,
+            #[serde(rename = "baseRefOid")]
+            base_ref_oid: String,
             labels: Connection<LabelNode>,
         }
         #[derive(serde::Deserialize)]
@@ -1091,6 +1094,7 @@ impl GithubRepositoryClient {
                             GraphQLMergeableState::Unknown => MergeableState::Unknown,
                         },
                         labels: n.labels.nodes.into_iter().map(|label| label.name).collect(),
+                        base_sha: CommitSha(n.base_ref_oid),
                     }),
             );
 

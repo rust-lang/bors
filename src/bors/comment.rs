@@ -640,16 +640,32 @@ pub fn auto_build_push_failed_comment(error: &str) -> Comment {
     ))
 }
 
-pub fn merge_conflict_comment(source: Option<PullRequestNumber>, was_unapproved: bool) -> Comment {
+pub fn merge_conflict_comment(
+    pr_db: &PullRequestModel,
+    base_sha: &CommitSha,
+    source: Option<PullRequestNumber>,
+    unapproved_sha: Option<&str>,
+) -> Comment {
     Comment::new(format!(
         r#":umbrella: The latest upstream changes{} made this pull request unmergeable. Please [resolve the merge conflicts by rebasing](https://rustc-dev-guide.rust-lang.org/git.html#rebasing-and-conflicts).{}"#,
         source
             .map(|n| format!(" (presumably #{n})"))
             .unwrap_or_default(),
-        if was_unapproved {
-            "\n\nThis pull request was unapproved."
+
+        // The PR was unapproved
+        if let Some(unapproved_sha) = unapproved_sha {
+            format!(r#"
+
+This pull request was unapproved.
+
+[View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/{}/{}/{}/{base_sha}..{unapproved_sha})
+"#,
+                    pr_db.repository.owner(),
+                    pr_db.repository.name(),
+                    pr_db.number,
+            )
         } else {
-            ""
+            String::new()
         }
     )).with_tag(CommentTag::MergeConflict)
 }
