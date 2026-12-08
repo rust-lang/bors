@@ -18,6 +18,7 @@ use crate::bors::comment::{
 use crate::bors::event::WorkflowRunCompleted;
 use crate::bors::labels::handle_label_trigger;
 use crate::bors::merge_queue::MergeQueueSender;
+use crate::bors::rollup_triage::rollup_triage;
 use crate::bors::unroll_queue::UnrollQueueSender;
 use crate::bors::{
     BuildKind, FailedWorkflowRun, RepositoryState, WorkflowRun, elapsed_time_since,
@@ -420,11 +421,13 @@ async fn maybe_complete_build(
         tracing::info!("Build failed for PR {pr_num}");
 
         let error_context = completion_trigger.and_then(|t| t.error_context);
+        let rollup_triage = rollup_triage(repo, db, pr).await?;
         Some(build_failed_comment(
             repo.repository(),
             CommitSha(build.commit_sha.clone()),
             failed_workflow_runs(repo, workflow_runs).await,
             error_context,
+            rollup_triage,
         ))
     };
 

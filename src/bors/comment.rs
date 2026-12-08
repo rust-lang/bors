@@ -155,6 +155,7 @@ pub fn build_failed_comment(
     commit_sha: CommitSha,
     failed_workflows: Vec<FailedWorkflowRun>,
     error_context: Option<String>,
+    rollup_triage: Option<String>,
 ) -> Comment {
     let mut msg = format!(":broken_heart: Test for {commit_sha} failed");
     let mut workflow_links = failed_workflows
@@ -167,6 +168,9 @@ pub fn build_failed_comment(
 
     if let Some(error_context) = error_context {
         writeln!(msg, "\n{error_context}").unwrap();
+    }
+    if let Some(rollup_triage) = rollup_triage {
+        writeln!(msg, "\n{rollup_triage}").unwrap();
     }
 
     Comment::new(msg)

@@ -698,6 +698,7 @@ pub struct PullRequest {
     pub maintainers_can_modify: bool,
     /// Should API requests for this PR return 404?
     pub missing: bool,
+    pub changed_files: Vec<String>,
 }
 
 impl PullRequest {
@@ -739,6 +740,7 @@ impl PullRequest {
             comment_history: Vec::new(),
             maintainers_can_modify: true,
             missing: false,
+            changed_files: vec![],
         }
     }
 
@@ -776,6 +778,10 @@ impl PullRequest {
         for commit in commits {
             self.head_branch.push_commit(commit, false);
         }
+    }
+
+    pub fn add_changed_files(&mut self, filenames: impl IntoIterator<Item = String>) {
+        self.changed_files.extend(filenames);
     }
 
     /// Return a numeric ID and a node ID for the next comment to be created.

@@ -38,6 +38,7 @@ mod labels;
 pub mod merge_queue;
 pub mod mergeability_queue;
 pub mod process;
+pub mod rollup_triage;
 pub mod unroll_queue;
 
 use crate::PgDbClient;

@@ -182,6 +182,20 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            <details>
+            <summary><i>Rollup triage information</i></summary>
+            Below are the changed files for each rollup member.
+            This can be used to quickly search for which member in this rollup changed a certain file.
+
+            * #2
+
+            * #3
+
+            * #4
+
+
+            </details>
             ");
 
             ctx.post_comment(Comment::new(rollup, &format!("@bors cause #{}", pr3.id().number))).await?;
@@ -235,6 +249,20 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            <details>
+            <summary><i>Rollup triage information</i></summary>
+            Below are the changed files for each rollup member.
+            This can be used to quickly search for which member in this rollup changed a certain file.
+
+            * #2
+
+            * #3
+
+            * #4
+
+
+            </details>
             ");
 
             ctx.post_comment(Comment::new(rollup, &format!("@bors cause #{}", pr3.id().number))).await?;
@@ -344,6 +372,20 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            <details>
+            <summary><i>Rollup triage information</i></summary>
+            Below are the changed files for each rollup member.
+            This can be used to quickly search for which member in this rollup changed a certain file.
+
+            * #2
+
+            * #3
+
+            * #4
+
+
+            </details>
             ");
 
             // Run cause once
