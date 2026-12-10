@@ -40,7 +40,7 @@ const MAX_TRY_JOBS_COUNT: usize = 20;
 ///
 /// If `parent` is set, it will use it as a base commit for the merge.
 /// Otherwise, it will use the latest commit on the main repository branch.
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments)]
 pub(super) async fn command_try_build(
     repo: Arc<RepositoryState>,
     db: Arc<PgDbClient>,
@@ -49,6 +49,7 @@ pub(super) async fn command_try_build(
     parent: Option<Parent>,
     jobs: Vec<String>,
     nolimit: bool,
+    fail_fast: bool,
     bot_prefix: &CommandPrefix,
 ) -> anyhow::Result<()> {
     let repo = repo.as_ref();
@@ -119,6 +120,7 @@ pub(super) async fn command_try_build(
                         MergeType::Try {
                             try_jobs: jobs,
                             nolimit,
+                            fail_fast,
                         },
                     ),
                     author: bors_commit_author(),
@@ -564,6 +566,36 @@ try-job: Bar
         try-job: Baz20
         try-job: Baz21
         try-nolimit
+        ");
+    }
+
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn try_fail_fast(pool: sqlx::PgPool) {
+        let gh = run_test(pool, async |ctx: &mut BorsTester| {
+            ctx.post_comment("@bors try fail-fast").await?;
+            insta::assert_snapshot!(ctx.get_next_comment_text(()).await?, @"
+            :hourglass: Trying commit pr-1-sha with merge merge-0-pr-1-d7d45f1f-reauthored-to-bors…
+
+            To cancel the try build, run the command `@bors try cancel`.
+            ");
+            Ok(())
+        })
+        .await;
+        let message = gh
+            .default_repo()
+            .lock()
+            .get_branch_by_name(TRY_BRANCH_NAME)
+            .unwrap()
+            .get_commit()
+            .message()
+            .to_owned();
+        insta::assert_snapshot!(message, @"
+        Auto merge of #1 - default-user:pr/1, r=<try>
+
+        Title of PR 1
+
+
+        try-fail-fast
         ");
     }
 

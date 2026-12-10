@@ -189,6 +189,8 @@ pub enum BorsCommand {
         jobs: Vec<String>,
         /// Allow running an arbitrary number of try jobs.
         nolimit: bool,
+        /// Use a fail fast mode for the try build.
+        fail_fast: bool,
     },
     /// Cancel a try build currently running on a given PR.
     TryCancel,
