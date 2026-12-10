@@ -305,6 +305,7 @@ fn parser_try(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> ParseResu
     let mut parent = None;
     let mut jobs = Vec::new();
     let mut nolimit = false;
+    let mut fail_fast = false;
 
     for part in parts {
         match part {
@@ -313,6 +314,14 @@ fn parser_try(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> ParseResu
                     return Some(Err(CommandParseError::DuplicateArg("nolimit".to_string())));
                 }
                 nolimit = true;
+            }
+            CommandPart::Bare("fail-fast") => {
+                if fail_fast {
+                    return Some(Err(CommandParseError::DuplicateArg(
+                        "fail-fast".to_string(),
+                    )));
+                }
+                fail_fast = true;
             }
             CommandPart::Bare(key) => {
                 return Some(Err(CommandParseError::UnknownArg {
@@ -353,6 +362,7 @@ fn parser_try(command: &CommandPart<'_>, parts: &[CommandPart<'_>]) -> ParseResu
         parent,
         jobs,
         nolimit,
+        fail_fast,
     }))
 }
 
@@ -1456,6 +1466,7 @@ line two
                 parent: None,
                 jobs: [],
                 nolimit: false,
+                fail_fast: false,
             },
         )
         ");
@@ -1471,6 +1482,7 @@ line two
                 parent: None,
                 jobs: [],
                 nolimit: false,
+                fail_fast: false,
             },
         )
         ");
@@ -1492,6 +1504,7 @@ line two
                     ),
                     jobs: [],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1510,6 +1523,7 @@ line two
                     ),
                     jobs: [],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1542,6 +1556,7 @@ line two
                         "lint",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1562,6 +1577,7 @@ line two
                         "foo*",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1581,6 +1597,7 @@ line two
                         "*x86_64-msvc*",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1602,6 +1619,7 @@ line two
                         "foo*",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -1635,6 +1653,27 @@ line two
                         "lint",
                     ],
                     nolimit: true,
+                    fail_fast: false,
+                },
+            ),
+        ]
+        "#);
+    }
+
+    #[test]
+    fn parse_try_complete() {
+        let cmds = parse_commands("@bors try jobs=ci,lint nolimit fail-fast");
+        insta::assert_debug_snapshot!(cmds, @r#"
+        [
+            Ok(
+                Try {
+                    parent: None,
+                    jobs: [
+                        "ci",
+                        "lint",
+                    ],
+                    nolimit: true,
+                    fail_fast: true,
                 },
             ),
         ]
@@ -1655,6 +1694,7 @@ for the crater",
                 parent: None,
                 jobs: [],
                 nolimit: false,
+                fail_fast: false,
             },
         )
         ");
@@ -1704,6 +1744,7 @@ for the crater",
                 parent: None,
                 jobs: [],
                 nolimit: false,
+                fail_fast: false,
             },
         )
         ")
@@ -2450,6 +2491,7 @@ I am markdown HTML comment
                     parent: None,
                     jobs: [],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -2515,6 +2557,7 @@ I am markdown HTML comment
                         "ci",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -2533,6 +2576,7 @@ I am markdown HTML comment
                     "foo bar baz",
                 ],
                 nolimit: false,
+                fail_fast: false,
             },
         )
         "#);
@@ -2572,6 +2616,7 @@ I am markdown HTML comment
                         " lint",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -2593,6 +2638,7 @@ I am markdown HTML comment
                         " lint",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]
@@ -2611,6 +2657,7 @@ I am markdown HTML comment
                         "test@windows",
                     ],
                     nolimit: false,
+                    fail_fast: false,
                 },
             ),
         ]

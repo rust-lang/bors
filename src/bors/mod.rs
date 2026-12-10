@@ -92,6 +92,7 @@ pub fn format_help() -> &'static str {
             parent: _,
             jobs: _,
             nolimit: _,
+            fail_fast: _,
         } => {}
         BorsCommand::TryCancel => {}
         BorsCommand::Info => {}
@@ -135,13 +136,14 @@ For example: `@bors r+ squash rollup` will squash the PR, approve it, and mark i
 - `delegate` | `delegate+`: Delegate approval permissions to the PR author
     - Shortcut for `delegate review`
 - `delegate-`: Remove any previously granted permission delegation
-- `try [parent=<parent>] [job|jobs=<jobs>] [nolimit]`: Start a try build.
+- `try [parent=<parent>] [job|jobs=<jobs>] [nolimit] [fail-fast]`: Start a try build.
     - Optionally, you can specify a `<parent>` SHA with which will the PR be merged. You can specify `parent=last` to use the same parent SHA as the previous try build.
     - Optionally, you can select a comma-separated list of CI `<jobs>` to run in the try build.
       Examples:
         - `@bors try jobs=x86_64-gnu-nopt`
         - `@bors try jobs=x86_64-gnu-nopt,x86_64-mingw-*` (matches `x86_64-gnu-nopt` and jobs starting with `x86_64-mingw-`)
     - Optionally, you can turn off the limit on the number of executed try jobs with `nolimit`.
+    - Optionally, you can turn on a fail fast mode, where the workflow fails as soon as a single job fails, with `fail-fast`.
 - `try cancel`: Cancel a running try build on the current PR.
 - `retry`: Clear a failed auto build status from an approved PR. This will cause the merge queue to eventually attempt to merge the PR again.
 - `cancel` | `yield`: Cancel a running auto build on the current PR.
@@ -343,6 +345,7 @@ pub enum MergeType {
     Try {
         try_jobs: Vec<String>,
         nolimit: bool,
+        fail_fast: bool,
     },
     Auto,
 }
@@ -411,6 +414,7 @@ pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: Me
         MergeType::Try {
             try_jobs,
             nolimit: _,
+            fail_fast: _,
         } if try_jobs.is_empty() => pr
             .github
             .message
@@ -439,12 +443,19 @@ pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: Me
     );
 
     match merge_type {
-        MergeType::Try { try_jobs, nolimit } => {
+        MergeType::Try {
+            try_jobs,
+            nolimit,
+            fail_fast,
+        } => {
             for job in try_jobs {
                 write!(message, "\n{} {job}", CUSTOM_TRY_JOB_PREFIXES[0]).unwrap();
             }
             if nolimit {
                 writeln!(message, "\ntry-nolimit").unwrap();
+            }
+            if fail_fast {
+                writeln!(message, "\ntry-fail-fast").unwrap();
             }
         }
         MergeType::Auto => {}

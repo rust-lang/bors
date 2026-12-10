@@ -584,6 +584,7 @@ async fn handle_comment(
                         parent,
                         jobs,
                         nolimit,
+                        fail_fast,
                     } => {
                         let span = tracing::info_span!("Try");
                         // we hard code the command prefix instead of using `ctx.parser.prefix()`
@@ -598,6 +599,7 @@ async fn handle_comment(
                             parent,
                             jobs,
                             nolimit,
+                            fail_fast,
                             &command_prefix,
                         )
                         .instrument(span)
