@@ -309,6 +309,38 @@ impl GithubRepositoryClient {
         Ok(commits)
     }
 
+    /// Returns the paths of files changed by a PR, limited to at most 100.
+    /// For renamed files, includes both the old and the new name.
+    pub async fn get_pull_request_changed_files(
+        &self,
+        pr: PullRequestNumber,
+    ) -> anyhow::Result<Vec<String>> {
+        let commits = perform_retryable(
+            "get_pull_request_changed_files",
+            RetryMethod::default(),
+            || async {
+                #[derive(Debug, Deserialize)]
+                struct ChangedFile {
+                    pub filename: String,
+                    pub previous_filename: Option<String>,
+                }
+
+                let files: Vec<ChangedFile> = self
+                    .get_request(&format!("pulls/{pr}/files?per_page=100"))
+                    .await?;
+                anyhow::Ok(
+                    files
+                        .into_iter()
+                        .flat_map(|file| [Some(file.filename), file.previous_filename])
+                        .flatten()
+                        .collect(),
+                )
+            },
+        )
+        .await?;
+        Ok(commits)
+    }
+
     /// Post a comment to the pull request with the given number.
     /// The comment will be posted as the Github App user of the bot.
     pub async fn post_comment(
