@@ -440,8 +440,14 @@ mod tests {
             ctx.push_to_pr((), Commit::from_sha("foo")).await?;
 
             // No comment should be posted, but the PR should still be unapproved
-            ctx.wait_for_pr((), |pr| !pr.is_fully_approved() && pr.auto_build.is_none())
-                .await?;
+            ctx.wait_for_pr((), |pr| {
+                !pr.is_fully_approved()
+                    && pr
+                        .auto_build
+                        .as_ref()
+                        .is_some_and(|b| b.status.is_failure())
+            })
+            .await?;
             Ok(())
         })
         .await;

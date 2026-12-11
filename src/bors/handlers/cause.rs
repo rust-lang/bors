@@ -319,4 +319,68 @@ mod tests {
             Ok(())
         }).await;
     }
+
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn cause_auto_twice(pool: sqlx::PgPool) {
+        run_test((pool, rollup_state()), async |ctx: &mut BorsTester| {
+            let pr2 = ctx.open_pr((), |_| {}).await?;
+            let pr3 = ctx.open_pr((), |_| {}).await?;
+            let pr4 = ctx.open_pr((), |_| {}).await?;
+            ctx.approve(pr2.id()).await?;
+            ctx.approve(pr3.id()).await?;
+            ctx.approve(pr4.id()).await?;
+            let rollup = prepare_rollup(ctx, &[&pr2, &pr3, &pr4]).await?;
+
+            ctx.start_auto_build(rollup).await?;
+            let auto_workflow = ctx.auto_workflow();
+            ctx.modify_workflow(auto_workflow, |w| {
+                w.add_job(WorkflowStatus::Failure);
+                w.add_job(WorkflowStatus::Failure);
+                w.add_job(WorkflowStatus::Success);
+            });
+            ctx.workflow_full_failure(auto_workflow).await?;
+            insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"
+            :broken_heart: Test for merge-0-merge-2-pr-4-7d70df92-d7d45f1f-reauthored-to-bors failed: [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1). Failed jobs:
+
+            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            ");
+
+            // Run cause once
+            ctx.post_comment(Comment::new(rollup, &format!("@bors cause #{}", pr3.id().number))).await?;
+            insta::assert_snapshot!(ctx.get_next_comment_text(pr3).await?, @"
+            :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-5) to have failed tests as part of a rollup. Failed jobs:
+
+            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            After fixing the problem, consider running a try job for the failed job before re-approving.
+
+            This pull request was unapproved.
+
+            This PR was contained in a rollup (#5), which was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/3/main-sha1..pr-3-sha)
+            ");
+            insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"PR #3, which is a member of this rollup, was unapproved.");
+
+            // Run cause again, because we changed our mind, the actual problem was pr 4!
+            ctx.post_comment(Comment::new(rollup, &format!("@bors cause #{}", pr4.id().number))).await?;
+            insta::assert_snapshot!(ctx.get_next_comment_text(pr4).await?, @"
+            :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-7) to have failed tests as part of a rollup. Failed jobs:
+
+            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            After fixing the problem, consider running a try job for the failed job before re-approving.
+
+            This pull request was unapproved.
+
+            [View changes since this unapproval](https://triage.rust-lang.org/gh-changes-since/rust-lang/borstest/4/main-sha1..pr-4-sha)
+            ");
+            insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"PR #4, which is a member of this rollup, was unapproved.");
+
+            Ok(())
+        }).await;
+    }
 }

@@ -507,8 +507,7 @@ pub(crate) async fn unapprove_pull_request(
                 UPDATE pull_request
                 SET approved_by = NULL,
                     approved_sha = NULL,
-                    approval_tentative = FALSE,
-                    auto_build_id = NULL
+                    approval_tentative = FALSE
                 WHERE id = $1
                 "#,
             pr_id,
@@ -531,8 +530,7 @@ pub(crate) async fn unapprove_pull_request_if_sha_changed(
                 UPDATE pull_request
                 SET approved_by = NULL,
                     approved_sha = NULL,
-                    approval_tentative = FALSE,
-                    auto_build_id = NULL
+                    approval_tentative = FALSE
                 WHERE
                     id = $1 AND
                     (approved_by IS NULL OR approved_sha != $2)
