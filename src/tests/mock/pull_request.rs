@@ -413,7 +413,6 @@ async fn mock_pr_commits(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
 // https://docs.github.com/en/rest/pulls/pulls?apiVersion=2026-03-10#list-pull-requests-files
 async fn mock_pr_files(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
     let repo_name = repo.lock().full_name();
-    // Add label(s)
     dynamic_mock_req(
         move |_req: &Request, [pr_number]: [&str; 1]| {
             let pr_number: u64 = pr_number.parse().unwrap();
@@ -425,34 +424,15 @@ async fn mock_pr_files(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
 
             #[derive(serde::Serialize)]
             struct Diff {
-                sha: Option<String>,
                 filename: String,
-                status: String,
-                additions: usize,
-                deletions: usize,
-                changes: usize,
-                blob_url: Option<String>,
-                raw_url: Option<String>,
-                contents_url: String,
-                patch: Option<String>,
                 previous_filename: Option<String>,
             }
 
-            let url = || "https://github.com/todo".to_string();
             let response = pr
                 .changed_files
                 .iter()
                 .map(|filename| Diff {
-                    sha: None,
                     filename: filename.clone(),
-                    status: "modified".to_string(),
-                    additions: 1,
-                    deletions: 2,
-                    changes: 3,
-                    blob_url: None,
-                    raw_url: None,
-                    contents_url: url(),
-                    patch: None,
                     previous_filename: None,
                 })
                 .collect::<Vec<Diff>>();

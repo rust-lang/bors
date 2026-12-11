@@ -1,9 +1,9 @@
 use crate::PgDbClient;
 use crate::bors::RepositoryState;
 use crate::database::PullRequestModel;
+use futures::StreamExt;
 use std::fmt::Write;
 
-#[allow(unused)]
 pub async fn rollup_triage(
     repo: &RepositoryState,
     db: &PgDbClient,
@@ -15,12 +15,20 @@ pub async fn rollup_triage(
     }
 
     let mut changed_files_text = String::new();
-    for member in rollup_members {
-        let mut changed_files = repo
-            .client
-            .get_pull_request_changed_files(member.member)
-            .await?;
+    let mut stream = futures::stream::iter(rollup_members)
+        .map(async |member| {
+            let files = repo
+                .client
+                .get_pull_request_changed_files(member.member)
+                .await;
+            (member, files)
+        })
+        .buffered(8);
+    while let Some((member, changed_files)) = stream.next().await {
         writeln!(&mut changed_files_text, "* #{}", member.member).unwrap();
+
+        let mut changed_files = changed_files?;
+        changed_files.sort();
         for file in changed_files {
             writeln!(&mut changed_files_text, "  * {file}").unwrap();
         }
@@ -77,8 +85,8 @@ mod tests {
               * 3.rs
 
             * #3
-              * tests/ui/4.rs
               * src/5.rs
+              * tests/ui/4.rs
 
             * #4
               * apple/pear/meow.txt

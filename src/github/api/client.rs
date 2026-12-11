@@ -313,31 +313,28 @@ impl GithubRepositoryClient {
     /// For renamed files, includes both the old and the new name.
     pub async fn get_pull_request_changed_files(
         &self,
-        number: PullRequestNumber,
+        pr: PullRequestNumber,
     ) -> anyhow::Result<Vec<String>> {
         let commits = perform_retryable(
             "get_pull_request_changed_files",
             RetryMethod::default(),
             || async {
-                let response = self
-                    .client
-                    .pulls(self.repository().owner(), self.repository().name())
-                    .list_files(number.0)
-                    .await
-                    .map_err(|error| {
-                        anyhow::anyhow!(
-                            "Could not get PR {}#{number} commits: {error:?}",
-                            self.repository()
-                        )
-                    })?;
-
-                let mut files = Vec::new();
-                let mut stream = std::pin::pin!(response.into_stream(&self.client));
-                while let Some(gh_diff) = stream.try_next().await? {
-                    files.push(gh_diff.filename);
-                    files.extend(gh_diff.previous_filename);
+                #[derive(Debug, Deserialize)]
+                struct ChangedFile {
+                    pub filename: String,
+                    pub previous_filename: Option<String>,
                 }
-                anyhow::Ok(files)
+
+                let files: Vec<ChangedFile> = self
+                    .get_request(&format!("pulls/{pr}/files?per_page=100"))
+                    .await?;
+                anyhow::Ok(
+                    files
+                        .into_iter()
+                        .flat_map(|file| [Some(file.filename), file.previous_filename])
+                        .flatten()
+                        .collect(),
+                )
             },
         )
         .await?;
