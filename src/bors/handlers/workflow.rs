@@ -354,6 +354,10 @@ pub async fn maybe_cancel_auto_build(
     pr: &PullRequestModel,
     reason: AutoBuildCancelReason,
 ) -> anyhow::Result<Option<String>> {
+    if !pr.is_fully_approved() {
+        return Ok(None);
+    }
+
     let auto_build = match pr
         .auto_build
         .as_ref()

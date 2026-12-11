@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE pull_request\n                SET approved_by = NULL,\n                    approved_sha = NULL,\n                    approval_tentative = FALSE\n                WHERE\n                    id = $1 AND\n                    (approved_by IS NULL OR approved_sha != $2)\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d155c1da40816b5ef7742a0523a9acc95cec13762a4d50cf9dd5c1dea0fce6f"
+}
