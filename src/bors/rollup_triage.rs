@@ -70,6 +70,7 @@ The changed files for each rollup member.
 }
 
 /// Returns the files in which the given `build` failed.
+/// This is a heuristic based on parsing build logs.
 async fn build_fail_causes(
     repo: &RepositoryState,
     db: &PgDbClient,
