@@ -380,7 +380,7 @@ pub struct Repo {
     workflows_cancelled_by_bors: Vec<RunId>,
     pub workflow_cancel_error: bool,
     /// All workflows that we know about from the side of the test.
-    workflow_runs: Vec<WorkflowRun>,
+    pub workflow_runs: Vec<WorkflowRun>,
     /// Treat unconfigured PR CI as successful.
     pub default_pr_ci: bool,
     pull_requests: HashMap<u64, PullRequest>,
@@ -1133,6 +1133,7 @@ pub enum WorkflowEventKind {
 pub struct WorkflowJob {
     pub id: JobId,
     pub status: WorkflowStatus,
+    pub logs: &'static str,
 }
 
 #[derive(Copy, Clone)]
@@ -1238,9 +1239,11 @@ impl WorkflowRun {
     }
 
     pub fn add_job(&mut self, status: WorkflowStatus) {
-        self.jobs.push(WorkflowJob {
-            id: JobId(self.run_id.0 * 1000 + self.jobs.len() as u64),
-            status,
-        });
+        self.add_job_with_logs(status, "")
+    }
+
+    pub fn add_job_with_logs(&mut self, status: WorkflowStatus, logs: &'static str) {
+        let id = JobId(self.run_id.0 * 1000 + self.jobs.len() as u64);
+        self.jobs.push(WorkflowJob { id, status, logs });
     }
 }

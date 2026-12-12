@@ -421,7 +421,7 @@ async fn maybe_complete_build(
         tracing::info!("Build failed for PR {pr_num}");
 
         let error_context = completion_trigger.and_then(|t| t.error_context);
-        let rollup_triage = rollup_triage(repo, db, pr).await?;
+        let rollup_triage = rollup_triage(repo, db, pr, build).await?;
         Some(build_failed_comment(
             repo.repository(),
             CommitSha(build.commit_sha.clone()),

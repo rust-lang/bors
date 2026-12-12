@@ -889,7 +889,11 @@ struct GitHubWorkflowJob {
 }
 
 fn workflow_job_to_gh(job: &WorkflowJob, run_id: RunId) -> GitHubWorkflowJob {
-    let WorkflowJob { id, status } = job;
+    let WorkflowJob {
+        id,
+        status,
+        logs: _,
+    } = job;
     let (status, conclusion) = status_to_gh(*status);
     GitHubWorkflowJob {
         id: *id,
