@@ -185,9 +185,10 @@ mod tests {
 
             <details>
             <summary><i>Rollup triage information</i></summary>
-            Below are the changed files for each rollup member.
-            This can be used to quickly search for which member in this rollup changed a certain file.
+            The information below can be used to quickly search for which member in this rollup changed a certain file.
 
+
+            The changed files for each rollup member.
             * #2
 
             * #3
@@ -252,9 +253,10 @@ mod tests {
 
             <details>
             <summary><i>Rollup triage information</i></summary>
-            Below are the changed files for each rollup member.
-            This can be used to quickly search for which member in this rollup changed a certain file.
+            The information below can be used to quickly search for which member in this rollup changed a certain file.
 
+
+            The changed files for each rollup member.
             * #2
 
             * #3
@@ -375,9 +377,10 @@ mod tests {
 
             <details>
             <summary><i>Rollup triage information</i></summary>
-            Below are the changed files for each rollup member.
-            This can be used to quickly search for which member in this rollup changed a certain file.
+            The information below can be used to quickly search for which member in this rollup changed a certain file.
 
+
+            The changed files for each rollup member.
             * #2
 
             * #3

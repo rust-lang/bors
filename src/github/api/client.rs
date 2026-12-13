@@ -650,6 +650,14 @@ impl GithubRepositoryClient {
         Ok(jobs)
     }
 
+    pub async fn download_job_logs(&self, job: &Job) -> anyhow::Result<Bytes> {
+        Ok(self
+            .client
+            .workflows(&self.repo_name.owner, &self.repo_name.name)
+            .download_job_logs(job.id)
+            .await?)
+    }
+
     /// Cancels Github Actions workflows.
     pub async fn cancel_workflows(&self, run_ids: &[RunId]) -> anyhow::Result<()> {
         perform_retryable("cancel_workflows", RetryMethod::no_retry(), || async {

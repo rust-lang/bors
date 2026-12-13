@@ -7,8 +7,8 @@ use crate::tests::Repo;
 use crate::tests::github::{CommentMsg, PullRequest};
 use crate::tests::{Comment, GitHub};
 use chrono::{DateTime, Utc};
-use octocrab::models::LabelId;
 use octocrab::models::pulls::MergeableState as OctocrabMergeableState;
+use octocrab::models::{JobId, LabelId};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -33,7 +33,8 @@ pub async fn mock_pull_requests(
     mock_pr_comments(repo.clone(), github, mock_server).await;
     mock_pr_labels(repo.clone(), mock_server).await;
     mock_pr_commits(repo.clone(), mock_server).await;
-    mock_pr_files(repo, mock_server).await;
+    mock_pr_files(repo.clone(), mock_server).await;
+    mock_job_logs(repo, mock_server).await;
 }
 
 async fn mock_pr(repo: Arc<Mutex<Repo>>, github: Arc<Mutex<GitHub>>, mock_server: &MockServer) {
@@ -441,6 +442,32 @@ async fn mock_pr_files(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
         },
         "GET",
         format!("^/repos/{repo_name}/pulls/([0-9]+)/files"),
+    )
+    .mount(mock_server)
+    .await;
+}
+
+// https://docs.github.com/en/rest/actions/workflow-jobs?apiVersion=2022-11-28#download-job-logs-for-a-workflow-run
+async fn mock_job_logs(repo: Arc<Mutex<Repo>>, mock_server: &MockServer) {
+    let repo_name = repo.lock().full_name();
+    dynamic_mock_req(
+        move |_req: &Request, [job]: [&str; 1]| {
+            let job: JobId = JobId(job.parse().unwrap());
+
+            let repo = repo.lock();
+            let Some(job) = repo
+                .workflow_runs
+                .iter()
+                .flat_map(|w| w.jobs())
+                .find(|j| j.id == job)
+            else {
+                return ResponseTemplate::new(404);
+            };
+
+            ResponseTemplate::new(200).set_body_string(job.logs)
+        },
+        "GET",
+        format!("^/repos/{repo_name}/actions/jobs/([0-9]+)/logs"),
     )
     .mount(mock_server)
     .await;
