@@ -891,6 +891,7 @@ struct GitHubWorkflowJob {
 fn workflow_job_to_gh(job: &WorkflowJob, run_id: RunId) -> GitHubWorkflowJob {
     let WorkflowJob {
         id,
+        name,
         status,
         logs: _,
     } = job;
@@ -911,7 +912,7 @@ fn workflow_job_to_gh(job: &WorkflowJob, run_id: RunId) -> GitHubWorkflowJob {
         created_at: Default::default(),
         started_at: Default::default(),
         completed_at: None,
-        name: format!("Job {id}"),
+        name: name.to_string(),
         steps: vec![],
         check_run_url: "".to_string(),
         labels: vec![],

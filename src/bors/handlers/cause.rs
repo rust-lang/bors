@@ -82,7 +82,7 @@ pub(super) async fn command_cause(
     }
 
     // Send comment on member
-    let jobs = format_failed_jobs(failed_runs, &rollup.db.repository);
+    let jobs = format_failed_jobs(failed_runs, &rollup.db.repository, true);
 
     invalidate_pr(
         &repo,
@@ -95,8 +95,7 @@ pub(super) async fn command_cause(
         },
         Some(InvalidationCommentPrefix {
             base_text: format!(
-":broken_heart: This PR is [suspected by `@{}`]({comment_url}) to have failed tests as part of a rollup{jobs}
-After fixing the problem, consider running a try job for the failed job before re-approving.", author.username),
+":broken_heart: This PR is [suspected by `@{}`]({comment_url}) to have failed tests as part of a rollup{jobs}", author.username),
             post_always: false,
         })
     ).await?;
@@ -172,16 +171,18 @@ mod tests {
             ctx.start_auto_build(rollup).await?;
             let auto_workflow = ctx.auto_workflow();
             ctx.modify_workflow(auto_workflow, |w| {
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Success);
+                w.add_job_detailed(WorkflowStatus::Failure, Some("auto - job1"), "");
+                w.add_job_detailed(WorkflowStatus::Failure, Some("auto - job2"), "");
+                w.add_job_detailed(WorkflowStatus::Success, Some("auto - job3"), "");
             });
             ctx.workflow_full_failure(auto_workflow).await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"
             :broken_heart: Test for merge-0-merge-2-pr-4-7d70df92-d7d45f1f-reauthored-to-bors failed: [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1). Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `auto - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `auto - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
@@ -203,10 +204,13 @@ mod tests {
             insta::assert_snapshot!(ctx.get_next_comment_text(pr3).await?, @"
             :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-5) to have failed tests as part of a rollup. Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `auto - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `auto - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=job1,job2
+            ```
 
             This pull request was unapproved.
 
@@ -240,16 +244,18 @@ mod tests {
 
             let try_workflow = ctx.try_workflow();
             ctx.modify_workflow(try_workflow, |w| {
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Success);
+                w.add_job_detailed(WorkflowStatus::Failure, Some("try - job1"), "");
+                w.add_job_detailed(WorkflowStatus::Failure, Some("try - job2"), "");
+                w.add_job_detailed(WorkflowStatus::Success, Some("try - job3"), "");
             });
             ctx.workflow_full_failure(try_workflow).await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"
             :broken_heart: Test for merge-0-merge-2-pr-4-7d70df92-d7d45f1f-reauthored-to-bors failed: [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1). Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `try - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `try - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
@@ -271,10 +277,13 @@ mod tests {
             insta::assert_snapshot!(ctx.get_next_comment_text(pr3).await?, @"
             :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-6) to have failed tests as part of a rollup. Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `try - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `try - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=job1,job2
+            ```
 
             This pull request was unapproved.
 
@@ -364,16 +373,18 @@ mod tests {
             ctx.start_auto_build(rollup).await?;
             let auto_workflow = ctx.auto_workflow();
             ctx.modify_workflow(auto_workflow, |w| {
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Failure);
-                w.add_job(WorkflowStatus::Success);
+                w.add_job_detailed(WorkflowStatus::Failure, Some("auto - job1"), "");
+                w.add_job_detailed(WorkflowStatus::Failure, Some("auto - job2"), "");
+                w.add_job_detailed(WorkflowStatus::Success, Some("auto - job3"), "");
             });
             ctx.workflow_full_failure(auto_workflow).await?;
             insta::assert_snapshot!(ctx.get_next_comment_text(rollup).await?, @"
             :broken_heart: Test for merge-0-merge-2-pr-4-7d70df92-d7d45f1f-reauthored-to-bors failed: [Workflow1](https://github.com/rust-lang/borstest/actions/runs/1). Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `auto - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `auto - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
@@ -396,10 +407,13 @@ mod tests {
             insta::assert_snapshot!(ctx.get_next_comment_text(pr3).await?, @"
             :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-5) to have failed tests as part of a rollup. Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `auto - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `auto - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=job1,job2
+            ```
 
             This pull request was unapproved.
 
@@ -414,10 +428,13 @@ mod tests {
             insta::assert_snapshot!(ctx.get_next_comment_text(pr4).await?, @"
             :broken_heart: This PR is [suspected by `@reviewer`](https://github.com/rust-lang/borstest/pull/5#issuecomment-7) to have failed tests as part of a rollup. Failed jobs:
 
-            - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
-            - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+            - `auto - job1` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
+            - `auto - job2` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=job1,job2
+            ```
 
             This pull request was unapproved.
 

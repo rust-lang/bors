@@ -58,7 +58,9 @@ pub async fn rollup_triage(
     }
 
     Ok(Some(format!(
-        "<details>
+        "To unapprove a member PR for this failure, use `@bors cause <PR>`.
+
+<details>
 <summary><i>Rollup triage information</i></summary>
 The information below can be used to quickly search for which member in this rollup changed a certain file.
 
@@ -195,15 +197,15 @@ mod tests {
             ctx.start_auto_build(rollup).await?;
             let auto = ctx.auto_workflow();
             ctx.modify_workflow(auto, |w| {
-                w.add_job_with_logs(WorkflowStatus::Failure, r#"
+                w.add_job_detailed(WorkflowStatus::Failure, None, r#"
                 2026-12-08T10:36:16.3739302Z test [ui] tests/job1.rs ... FAILED
                 "#);
-                w.add_job_with_logs(WorkflowStatus::Failure, r#"
+                w.add_job_detailed(WorkflowStatus::Failure, None, r#"
                 2026-12-08T10:36:16.3739302Z test [ui] tests/job2.rs ... FAILED
                 "#);
                 // Even if job 3 contains something that looks like a failure,
                 // we don't show it because the job status is success
-                w.add_job_with_logs(WorkflowStatus::Success, r#"
+                w.add_job_detailed(WorkflowStatus::Success, None, r#"
                 2026-12-08T10:36:16.3739302Z test [ui] tests/job3.rs ... FAILED
                 "#);
             });
@@ -214,6 +216,8 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
