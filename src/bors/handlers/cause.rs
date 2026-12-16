@@ -82,7 +82,7 @@ pub(super) async fn command_cause(
     }
 
     // Send comment on member
-    let jobs = format_failed_jobs(failed_runs, &rollup.db.repository);
+    let jobs = format_failed_jobs(failed_runs, &rollup.db.repository, true);
 
     invalidate_pr(
         &repo,
@@ -95,8 +95,7 @@ pub(super) async fn command_cause(
         },
         Some(InvalidationCommentPrefix {
             base_text: format!(
-":broken_heart: This PR is [suspected by `@{}`]({comment_url}) to have failed tests as part of a rollup{jobs}
-After fixing the problem, consider running a try job for the failed job before re-approving.", author.username),
+":broken_heart: This PR is [suspected by `@{}`]({comment_url}) to have failed tests as part of a rollup{jobs}", author.username),
             post_always: false,
         })
     ).await?;
@@ -206,7 +205,10 @@ mod tests {
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=Job 1000,Job 1001
+            ```
 
             This pull request was unapproved.
 
@@ -274,7 +276,10 @@ mod tests {
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=Job 1000,Job 1001
+            ```
 
             This pull request was unapproved.
 
@@ -399,7 +404,10 @@ mod tests {
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=Job 1000,Job 1001
+            ```
 
             This pull request was unapproved.
 
@@ -417,7 +425,10 @@ mod tests {
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
-            After fixing the problem, consider running a try job for the failed job before re-approving.
+            After fixing the problem, consider running a try job for the failed job before re-approving:
+            ```
+            @bors try jobs=Job 1000,Job 1001
+            ```
 
             This pull request was unapproved.
 

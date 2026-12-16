@@ -163,7 +163,7 @@ pub fn build_failed_comment(
         .map(|w| format!("[{}]({})", w.workflow_run.name, w.workflow_run.url));
     if !failed_workflows.is_empty() {
         write!(msg, ": {}", workflow_links.join(", ")).unwrap();
-        write!(msg, "{}", format_failed_jobs(failed_workflows, repo)).unwrap();
+        write!(msg, "{}", format_failed_jobs(failed_workflows, repo, false)).unwrap();
     }
 
     if let Some(error_context) = error_context {
@@ -179,6 +179,7 @@ pub fn build_failed_comment(
 pub fn format_failed_jobs(
     failed_workflows: Vec<FailedWorkflowRun>,
     repo: &GithubRepoName,
+    include_bors_try: bool,
 ) -> String {
     let mut failed_jobs: Vec<Job> = failed_workflows
         .into_iter()
@@ -224,6 +225,21 @@ pub fn format_failed_jobs(
             pluralize("job", remaining)
         )
         .unwrap();
+    }
+    if include_bors_try {
+        writeln!(msg, "\nAfter fixing the problem, consider running a try job for the failed job before re-approving:").unwrap();
+        writeln!(msg, "```").unwrap();
+        writeln!(
+            msg,
+            "@bors try jobs={}",
+            failed_jobs
+                .iter()
+                .take(max_jobs_to_show)
+                .map(|job| &job.name)
+                .join(",")
+        )
+        .unwrap();
+        write!(msg, "```").unwrap();
     }
 
     msg
