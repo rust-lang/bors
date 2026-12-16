@@ -88,9 +88,13 @@ async fn build_fail_causes(
             .take(3),
     )
     .map(async |job| {
-        let Ok(logs) = repo.client.download_job_logs(&job).await else {
-            // Sometimes github just fails to save job logs, we ignore these cases
-            return vec![];
+        let logs = match repo.client.download_job_logs(&job).await {
+            Ok(logs) => logs,
+            Err(err) => {
+                // Sometimes github just fails to save job logs, we ignore these cases
+                log::warn!("Failed to download job logs of job {}: {err:?}", job.id);
+                return vec![];
+            }
         };
         analyze_failed_build_log(&logs)
     })
