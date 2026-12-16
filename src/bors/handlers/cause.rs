@@ -182,6 +182,8 @@ mod tests {
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
 
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
+
             <details>
             <summary><i>Rollup triage information</i></summary>
             The information below can be used to quickly search for which member in this rollup changed a certain file.
@@ -252,6 +254,8 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
@@ -379,6 +383,8 @@ mod tests {
 
             - `Job 1000` ([web logs](https://github.com/job-logs/1000), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1000))
             - `Job 1001` ([web logs](https://github.com/job-logs/1001), [enhanced plaintext logs](https://triage.rust-lang.org/gha-logs/rust-lang/borstest/1001))
+
+            To unapprove a member PR for this failure, use `@bors cause <PR>`.
 
             <details>
             <summary><i>Rollup triage information</i></summary>
