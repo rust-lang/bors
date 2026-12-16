@@ -176,6 +176,14 @@ pub fn build_failed_comment(
     Comment::new(msg)
 }
 
+/// A hardcoded logic for rust-lang/rust, to strip auto/try prefixes.
+pub fn normalize_job_name(name: &str) -> String {
+    name.split_once(" - ")
+        .map(|(_, rest)| rest)
+        .unwrap_or(name)
+        .to_string()
+}
+
 pub fn format_failed_jobs(
     failed_workflows: Vec<FailedWorkflowRun>,
     repo: &GithubRepoName,
@@ -235,7 +243,7 @@ pub fn format_failed_jobs(
             failed_jobs
                 .iter()
                 .take(max_jobs_to_show)
-                .map(|job| &job.name)
+                .map(|job| normalize_job_name(&job.name))
                 .join(",")
         )
         .unwrap();

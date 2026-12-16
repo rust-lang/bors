@@ -1,3 +1,4 @@
+use crate::bors::comment::normalize_job_name;
 use crate::bors::{BuildKind, RollupMode, WorkflowJobData};
 use crate::database::{
     BuildModel, MergeableState::*, PullRequestModel, QueueStatus, TreeState, WorkflowModel,
@@ -246,14 +247,6 @@ pub fn build_pending_build_views(
             }),
         })
         .collect()
-}
-
-/// A hardcoded logic for rust-lang/rust, to strip auto/try prefixes.
-fn normalize_job_name(name: &str) -> String {
-    name.split_once(" - ")
-        .map(|(_, rest)| rest)
-        .unwrap_or(name)
-        .to_string()
 }
 
 #[derive(Template)]
