@@ -1132,6 +1132,7 @@ pub enum WorkflowEventKind {
 #[derive(Clone)]
 pub struct WorkflowJob {
     pub id: JobId,
+    pub name: String,
     pub status: WorkflowStatus,
     pub logs: &'static str,
 }
@@ -1239,11 +1240,22 @@ impl WorkflowRun {
     }
 
     pub fn add_job(&mut self, status: WorkflowStatus) {
-        self.add_job_with_logs(status, "")
+        self.add_job_detailed(status, None, "")
     }
 
-    pub fn add_job_with_logs(&mut self, status: WorkflowStatus, logs: &'static str) {
+    pub fn add_job_detailed(
+        &mut self,
+        status: WorkflowStatus,
+        name: Option<&str>,
+        logs: &'static str,
+    ) {
         let id = JobId(self.run_id.0 * 1000 + self.jobs.len() as u64);
-        self.jobs.push(WorkflowJob { id, status, logs });
+        let name = name.map(|n| n.to_string()).unwrap_or(format!("Job {id}"));
+        self.jobs.push(WorkflowJob {
+            id,
+            name,
+            status,
+            logs,
+        });
     }
 }
