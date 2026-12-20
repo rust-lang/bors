@@ -387,12 +387,37 @@ pub fn normalize_merge_message(message: &str) -> String {
             .build()
             .unwrap()
     });
-    let message = IGNORE_REGEX.replace_all(message, "").to_string();
+    let message = IGNORE_REGEX.replace_all(message, "");
 
     // Remove commit block header and footer, while keeping the content
-    message
+    let message = message
         .replace(COMMIT_BLOCK_START, "")
-        .replace(COMMIT_BLOCK_END, "")
+        .replace(COMMIT_BLOCK_END, "");
+
+    neutralize_auto_closing_keywords(&message)
+}
+
+/// Rewrites issue closing keywords (`Fixes #1` -> `issue: #1`), so that the commit
+/// doesn't re-close issues when pushed to forks or subtree repositories.
+/// See <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/using-keywords-in-issues-and-pull-requests>
+fn neutralize_auto_closing_keywords(message: &str) -> String {
+    static CLOSING_KEYWORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?xi)
+            \b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)  # closing keyword
+            (?:\s*:\s*|\s+)                              # `:` and/or whitespace
+            (?P<reference>
+                (?:[\w.-]+/[\w.-]+)?\#\d+                # #1 or owner/repo#1
+                |
+                https?://github\.com/[\w.-]+/[\w.-]+/issues/\d+  # full issue URL
+            )
+            ",
+        )
+        .unwrap()
+    });
+    CLOSING_KEYWORD_REGEX
+        .replace_all(message, "issue: $reference")
+        .into_owned()
 }
 
 pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: MergeType) -> String {

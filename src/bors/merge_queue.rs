@@ -1943,6 +1943,67 @@ also include this pls"
     }
 
     #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn commit_message_rewrite_auto_closing_keywords(pool: sqlx::PgPool) {
+        run_test(pool, async |ctx: &mut BorsTester| {
+            ctx.edit_pr((), |pr| {
+                pr.description = r"This is an awesome PR.
+
+Fix: rust-lang/rust#1,
+fixes https://github.com/rust-lang/rust/issues/2
+fixed: #3
+
+close #4,
+closes: rust-lang/rust#5,
+closed: https://github.com/rust-lang/rust/issues/6
+
+resolve: https://github.com/rust-lang/rust/issues/7,
+resolved: #8
+Resolves: rust-lang/rust#9
+
+
+This fixes a bug in rust-lang/rust#10
+prefixes #11
+fix-up #12
+Fixes the ICE from rust-lang/rust#13
+"
+                .to_string();
+            })
+            .await?;
+
+            ctx.approve(()).await?;
+            ctx.start_and_finish_auto_build(()).await?;
+
+            insta::assert_snapshot!(ctx.auto_branch().get_commit().message(), @"
+            Auto merge of #1 - default-user:pr/1, r=reviewer
+
+            Title of PR 1
+
+            This is an awesome PR.
+
+            issue: rust-lang/rust#1,
+            issue: https://github.com/rust-lang/rust/issues/2
+            issue: #3
+
+            issue: #4,
+            issue: rust-lang/rust#5,
+            issue: https://github.com/rust-lang/rust/issues/6
+
+            issue: https://github.com/rust-lang/rust/issues/7,
+            issue: #8
+            issue: rust-lang/rust#9
+
+
+            This fixes a bug in rust-lang/rust#10
+            prefixes #11
+            fix-up #12
+            Fixes the ICE from rust-lang/rust#13
+            ");
+            Ok(())
+        })
+        .await;
+    }
+
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
     async fn cancel_try_again(pool: sqlx::PgPool) {
         run_test(pool, async |ctx: &mut BorsTester| {
             ctx.approve(()).await?;
