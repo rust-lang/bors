@@ -376,9 +376,14 @@ pub fn make_text_ignored_by_bors(text: &str) -> String {
     format!("{IGNORE_BLOCK_START}\n{text}\n{IGNORE_BLOCK_END}")
 }
 
-/// Remove homu-ignore blocks from the merge message
+/// Remove homu-ignore blocks from the merge message and rewrite auto closing keywords.
 pub fn normalize_merge_message(message: &str) -> String {
-    // Remove homu-ignores
+    let message = remove_homu_ignore_blocks(message);
+    let message = remove_commit_block_markers(&message);
+    neutralize_auto_closing_keywords(&message)
+}
+
+fn remove_homu_ignore_blocks(message: &str) -> String {
     static IGNORE_REGEX: LazyLock<Regex> = LazyLock::new(|| {
         RegexBuilder::new(r"<!--\s*homu-ignore:start\s*-->.*?<!--\s*homu-ignore:end\s*-->")
             .multi_line(true)
@@ -387,12 +392,38 @@ pub fn normalize_merge_message(message: &str) -> String {
             .build()
             .unwrap()
     });
-    let message = IGNORE_REGEX.replace_all(message, "").to_string();
 
-    // Remove commit block header and footer, while keeping the content
+    IGNORE_REGEX.replace_all(message, "").into_owned()
+}
+
+/// Remove commit block header and footer, while keeping the content.
+fn remove_commit_block_markers(message: &str) -> String {
     message
         .replace(COMMIT_BLOCK_START, "")
         .replace(COMMIT_BLOCK_END, "")
+}
+
+/// Rewrites issue closing keywords (`Fixes #1` -> `issue: #1`), so that the commit
+/// doesn't re-close issues when pushed to forks or subtree repositories.
+/// See <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/using-keywords-in-issues-and-pull-requests>
+fn neutralize_auto_closing_keywords(message: &str) -> String {
+    static CLOSING_KEYWORD_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?xi)
+            \b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)  # closing keyword
+            (?:\s*:\s*|\s+)                              # `:` and/or whitespace
+            (?P<reference>
+                (?:[\w.-]+/[\w.-]+)?\#\d+                # #1 or owner/repo#1
+                |
+                https?://github\.com/[\w.-]+/[\w.-]+/issues/\d+  # full issue URL
+            )
+            ",
+        )
+        .unwrap()
+    });
+    CLOSING_KEYWORD_REGEX
+        .replace_all(message, "issue: $reference")
+        .into_owned()
 }
 
 pub fn create_merge_commit_message(pr: handlers::PullRequestData, merge_type: MergeType) -> String {
