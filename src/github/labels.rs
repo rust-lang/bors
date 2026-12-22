@@ -1,5 +1,5 @@
 /// An event that may trigger some modifications of labels on a PR.
-#[derive(Eq, PartialEq, Ord, PartialOrd, Hash, Debug)]
+#[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Debug)]
 pub enum LabelTrigger {
     /// A PR was approved with r+.
     Approved,

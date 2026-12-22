@@ -30,6 +30,7 @@ use crate::database::{
 use crate::github::{CommitSha, GithubRepoName, LabelTrigger};
 use crate::{BorsContext, PgDbClient};
 use anyhow::Context;
+use futures::StreamExt;
 use octocrab::models::CheckRunId;
 use octocrab::params::checks::{CheckRunConclusion, CheckRunStatus};
 use std::sync::Arc;
@@ -365,25 +366,50 @@ async fn maybe_complete_build(
             .duration(compute_duration()),
     )
     .await?;
-    if let Some(trigger) = trigger {
-        let pr = repo.client.get_pull_request(pr_num).await?;
-        handle_label_trigger(repo, &pr.into(), trigger).await?;
-    }
 
-    if let Some(check_run_id) = build.check_run_id {
-        let (status, conclusion) = if build_succeeded {
-            (CheckRunStatus::Completed, Some(CheckRunConclusion::Success))
-        } else {
-            (CheckRunStatus::Completed, Some(CheckRunConclusion::Failure))
-        };
+    // The section below is best effort, so do not interrupt build completion if it errors out
+    // We emulate a try block
+    let update_labels_and_check_runs = async move {
+        if let Some(trigger) = trigger {
+            let gh_pr = repo.client.get_pull_request(pr_num).await?;
+            handle_label_trigger(repo, &gh_pr.into(), trigger).await?;
 
-        if let Err(error) = repo
-            .client
-            .update_check_run(CheckRunId(check_run_id as u64), status, conclusion)
-            .await
-        {
-            tracing::error!("Could not update check run {check_run_id}: {error:?}");
+            // If the PR was a rollup, also apply the trigger on all the rolled up PRs
+            let rollup_members = db.get_rollup_members(pr).await?;
+            let mut rollup_futs =
+                futures::stream::iter(rollup_members.into_iter().map(|member| async move {
+                    let gh_pr = repo.client.get_pull_request(member.member).await?;
+                    handle_label_trigger(repo, &gh_pr.into(), trigger).await?;
+
+                    anyhow::Ok(())
+                }))
+                .buffer_unordered(4);
+            while let Some(res) = rollup_futs.next().await {
+                res?;
+            }
         }
+
+        if let Some(check_run_id) = build.check_run_id {
+            let (status, conclusion) = if build_succeeded {
+                (CheckRunStatus::Completed, Some(CheckRunConclusion::Success))
+            } else {
+                (CheckRunStatus::Completed, Some(CheckRunConclusion::Failure))
+            };
+
+            repo.client
+                .update_check_run(CheckRunId(check_run_id as u64), status, conclusion)
+                .await?;
+        }
+        anyhow::Ok(())
+    }
+    .await;
+
+    if let Err(error) = update_labels_and_check_runs {
+        tracing::error!(
+            "Cannot perform auxiliary actions on {}/#{} after workflow completed: {error:?}",
+            repo.repository(),
+            pr.number
+        );
     }
 
     // Trigger merge queue when an auto build completes
