@@ -375,17 +375,21 @@ async fn maybe_complete_build(
             handle_label_trigger(repo, &gh_pr.into(), trigger).await?;
 
             // If the PR was a rollup, also apply the trigger on all the rolled up PRs
-            let rollup_members = db.get_rollup_members(pr).await?;
-            let mut rollup_futs =
-                futures::stream::iter(rollup_members.into_iter().map(|member| async move {
-                    let gh_pr = repo.client.get_pull_request(member.member).await?;
-                    handle_label_trigger(repo, &gh_pr.into(), trigger).await?;
+            // But only do this if the build was successful, because that is a sort of a terminal
+            // state. If it failed, we do not want to unmark the members as being S-waiting-on-bors.
+            if trigger == LabelTrigger::AutoBuildSucceeded {
+                let rollup_members = db.get_rollup_members(pr).await?;
+                let mut rollup_futs =
+                    futures::stream::iter(rollup_members.into_iter().map(|member| async move {
+                        let gh_pr = repo.client.get_pull_request(member.member).await?;
+                        handle_label_trigger(repo, &gh_pr.into(), trigger).await?;
 
-                    anyhow::Ok(())
-                }))
-                .buffer_unordered(4);
-            while let Some(res) = rollup_futs.next().await {
-                res?;
+                        anyhow::Ok(())
+                    }))
+                    .buffer_unordered(4);
+                while let Some(res) = rollup_futs.next().await {
+                    res?;
+                }
             }
         }
 
