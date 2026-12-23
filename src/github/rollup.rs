@@ -1607,6 +1607,37 @@ auto_build_succeeded = ["+foo"]
         .await;
     }
 
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rollup_do_not_apply_failed_build_label_triggers_to_members(pool: sqlx::PgPool) {
+        let state = rollup_state().append_to_default_config(
+            r#"
+[labels]
+auto_build_failed = ["+foo"]
+  "#,
+        );
+        run_test((pool, state), async |ctx: &mut BorsTester| {
+            let pr2 = ctx.open_pr((), |_| {}).await?;
+            ctx.approve(pr2.id()).await?;
+            let pr3 = ctx.open_pr((), |_| {}).await?;
+            ctx.approve(pr3.id()).await?;
+
+            make_rollup(ctx, &[&pr2, &pr3])
+                .await?
+                .assert_status(StatusCode::SEE_OTHER);
+            ctx.approve(4).await?;
+            ctx.start_auto_build(4).await?;
+            ctx.workflow_full_failure(ctx.auto_workflow()).await?;
+            ctx.expect_comments(4, 1).await;
+
+            ctx.pr(2).await.expect_labels(&[]);
+            ctx.pr(3).await.expect_labels(&[]);
+            ctx.pr(4).await.expect_labels(&["rollup", "foo"]);
+
+            Ok(())
+        })
+        .await;
+    }
+
     pub async fn make_rollup(
         ctx: &mut BorsTester,
         prs: &[&PullRequest],
