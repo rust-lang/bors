@@ -14,6 +14,7 @@ const emit = defineEmits<{
 }>();
 
 const dialogRef = ref<HTMLDialogElement | null>(null);
+const requestInProgress = ref(false);
 
 watch(
   () => props.open,
@@ -46,6 +47,7 @@ function handleContinue() {
   oauthUrl.searchParams.set("scope", "public_repo,workflow");
   oauthUrl.searchParams.set("state", state);
 
+  requestInProgress.value = true;
   window.location.href = oauthUrl.toString();
 }
 </script>
@@ -79,7 +81,12 @@ function handleContinue() {
           </a>
           for reference.
         </p>
-        <button type="button" @click="handleContinue">Continue</button>
+        <button v-if="!requestInProgress" type="button" @click="handleContinue">
+          Continue
+        </button>
+        <div v-else>
+          Rollup creation in progress, please do not close this page
+        </div>
       </template>
     </div>
   </dialog>
